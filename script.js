@@ -186,6 +186,18 @@
     try {
       const form = new FormData(rdvForm);
       const payload = Object.fromEntries(form.entries());
+      if (!window.photographySupabase) throw new Error("Le service de réservation n'est pas configuré.");
+      const { error: bookingError } = await window.photographySupabase.from("booking_requests").insert({
+        full_name: payload.nom,
+        email: payload.email,
+        phone: payload.telephone || null,
+        session_type: payload.type,
+        preferred_date: payload.date,
+        preferred_time: payload.heure || null,
+        message: payload.message || null,
+        status: "pending"
+      });
+      if (bookingError) throw new Error("Votre demande n'a pas pu être enregistrée. Réessayez dans quelques instants.");
       const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
