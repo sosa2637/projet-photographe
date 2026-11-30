@@ -22,7 +22,7 @@ export default async function handler(req, res) {
   const nom = clean(body.nom, 120);
   const email = clean(body.email, 254).toLowerCase();
   const message = clean(body.message, MAX_LENGTH);
-  const sujet = clean(body.sujet, 120) || "Nouveau message du formulaire";
+  const sujet = clean(body.sujet, 120).replace(/[\r\n]/g, " ") || "Nouveau message du formulaire";
 
   if (!nom || !email || !message) {
     return res.status(400).json({ error: "Veuillez remplir le nom, le courriel et le message." });
