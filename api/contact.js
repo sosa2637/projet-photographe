@@ -16,7 +16,7 @@ export default async function handler(req, res) {
   }
 
   const body = req.body && typeof req.body === "object" ? req.body : {};
-  const nom = clean(body.nom, 120);
+  const website = clean(body.website, 200);\n  if (website) return res.status(200).json({ success: true });\n\n  const nom = clean(body.nom, 120);
   const email = clean(body.email, 254).toLowerCase();
   const message = clean(body.message, MAX_LENGTH);
   const sujet = clean(body.sujet, 120) || "Nouveau message du formulaire";
