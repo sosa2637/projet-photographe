@@ -859,3 +859,130 @@ html.light-mode .wedding-packages .package-intro { color:#555047; }
   .sidebar { transform:translateX(-100%); transition:transform .3s ease; }
   body.sidebar-open .sidebar { transform:translateX(0); }
 }
+
+/* CINEMATIC ART DIRECTION — HOMEPAGE */
+@media (min-width: 901px) {
+  .content { width:auto !important; margin-left:var(--sidebar-width) !important; }
+  .hero, .site-footer { width:auto !important; margin-left:var(--sidebar-width) !important; }
+  .hero { min-height:100vh; min-height:100svh; }
+}
+.hero {
+  overflow:hidden;
+  justify-content:flex-start;
+  padding:clamp(70px,8vw,130px) clamp(42px,8vw,150px);
+  background-position:center 46%;
+  background-size:cover;
+}
+.hero::before {
+  z-index:0;
+  background:
+    linear-gradient(90deg,rgba(5,6,7,.91) 0%,rgba(5,6,7,.67) 38%,rgba(5,6,7,.18) 100%),
+    linear-gradient(0deg,rgba(5,6,7,.68),transparent 42%,rgba(5,6,7,.22));
+}
+.hero::after {
+  content:"";
+  position:absolute;
+  z-index:1;
+  inset:28px;
+  border:1px solid rgba(224,197,143,.22);
+  pointer-events:none;
+}
+.hero-content {
+  position:relative;
+  z-index:2;
+  width:min(100%,1050px);
+  padding:clamp(24px,4vw,64px) 0;
+  text-align:left;
+}
+.hero-kicker {
+  display:flex;
+  align-items:center;
+  gap:15px;
+  color:#e4c98f !important;
+  font-size:.7rem !important;
+  letter-spacing:.28em;
+}
+.kicker-line { width:42px; height:1px; background:var(--gold-light); }
+.hero h1 {
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  margin:28px 0 0;
+  color:#fff !important;
+  font-family:"Playfair Display",Georgia,serif;
+  font-size:clamp(4.5rem,10.5vw,10.5rem);
+  font-weight:500;
+  letter-spacing:-.045em;
+  line-height:.79;
+  text-shadow:0 8px 38px rgba(0,0,0,.24);
+}
+.hero h1 .hero-first-name { color:#fff !important; }
+.hero h1 .hero-last-name {
+  margin-left:clamp(22px,6vw,100px);
+  color:var(--gold-light) !important;
+  font-style:italic;
+}
+.hero .hero-subtitle {
+  margin-top:38px;
+  color:#f4f0e8 !important;
+  font-family:"Playfair Display",Georgia,serif;
+  font-size:clamp(1.35rem,2.2vw,2.15rem);
+  font-weight:500;
+  line-height:1.35;
+  opacity:1;
+}
+.hero .hero-subtitle em { color:#e2c48b; }
+.hero .typing {
+  min-height:1.6em;
+  margin-top:14px;
+  color:rgba(255,255,255,.75) !important;
+  font-size:.82rem;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+}
+.hero-actions { margin-top:34px; gap:14px; }
+.hero-actions .button { min-height:54px; padding:16px 25px; }
+.hero-actions .button-primary { background:#c8a96a; }
+.hero-actions .button-ghost { border-color:rgba(255,255,255,.58); }
+.hero-side-note {
+  position:absolute;
+  z-index:2;
+  right:38px;
+  top:50%;
+  writing-mode:vertical-rl;
+  transform:translateY(-50%);
+  color:rgba(255,255,255,.62);
+  font-size:.58rem;
+  letter-spacing:.28em;
+}
+.scroll-cue { z-index:2; bottom:42px; }
+.intro-section { max-width:900px; padding:0 20px; }
+.display-title { font-size:clamp(2.8rem,5.4vw,5.3rem); letter-spacing:-.035em; }
+.section-heading { align-items:flex-end; }
+.home-services { width:100%; }
+.home-service-card { min-height:390px; }
+.home-service-card::before {
+  background:
+    linear-gradient(0deg,rgba(0,0,0,.9),rgba(0,0,0,.04) 76%),
+    var(--card-image) center/cover;
+}
+@media (max-width:1200px) and (min-width:901px) {
+  .hero { padding-left:6vw; padding-right:6vw; }
+  .hero h1 { font-size:clamp(4rem,8vw,8rem); }
+}
+@media (max-width:900px) {
+  .hero { justify-content:flex-start; min-height:92vh; min-height:92svh; padding:100px 30px 120px; }
+  .hero::after { inset:14px; }
+  .hero h1 { font-size:clamp(4rem,14vw,7rem); }
+  .hero h1 .hero-last-name { margin-left:24px; }
+  .hero-side-note { display:none; }
+}
+@media (max-width:640px) {
+  .hero { padding:100px 25px 120px; background-position:55% center; }
+  .hero h1 { font-size:clamp(3.65rem,16vw,5.5rem); }
+  .hero .hero-subtitle { margin-top:28px; }
+  .hero-actions { max-width:360px; }
+  .hero-actions .button { width:100%; }
+  .home-service-card { min-height:320px; }
+  .section-heading { align-items:flex-start; }
+}
