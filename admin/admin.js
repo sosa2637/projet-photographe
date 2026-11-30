@@ -1,0 +1,188 @@
+(() => {
+  "use strict";
+  const CONFIG = window.PHOTOGRAPHY_CONFIG || {};
+  const client = window.supabase?.createClient(CONFIG.supabaseUrl, CONFIG.supabasePublishableKey);
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+  const authScreen = $("#authScreen"), adminShell = $("#adminShell");
+  const notice = $("#notice");
+  const setNotice = (message, error = false) => {
+    notice.textContent = message;
+    notice.hidden = !message;
+    notice.classList.toggle("error", error);
+  };
+  const escapeHtml = (value = "") => String(value).replace(/[&<>"']/g, char => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[char]);
+  const formatDate = (value) => value ? new Date(value + (value.length === 10 ? "T12:00:00" : "")).toLocaleDateString("fr-CA") : "—";
+  const statusLabel = {pending:"En attente",contacted:"Contacté",confirmed:"Confirmé",completed:"Terminé",cancelled:"Annulé"};
+  let currentView = "overview";
+
+  if (!client) {
+    $("#authMessage").textContent = "La configuration Supabase est indisponible. Rechargez la page.";
+    $("#loginButton").disabled = true;
+    return;
+  }
+
+  async function checkAdmin(session) {
+    if (!session) {
+      authScreen.hidden = false;
+      adminShell.hidden = true;
+      return;
+    }
+    $("#userEmail").textContent = session.user.email || "Administrateur";
+    const { data, error } = await client.from("admin_users").select("user_id,email").eq("user_id", session.user.id).maybeSingle();
+    if (error || !data) {
+      await client.auth.signOut();
+      authScreen.hidden = false;
+      adminShell.hidden = true;
+      $("#authMessage").textContent = "Ce compte n'est pas encore autorisé. Demandez l'activation de votre accès administrateur.";
+      return;
+    }
+    authScreen.hidden = true;
+    adminShell.hidden = false;
+    await loadAll();
+  }
+
+  $("#loginForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const email = $("#loginEmail").value.trim();
+    const button = $("#loginButton");
+    button.disabled = true;
+    button.textContent = "Envoi du lien…";
+    $("#authMessage").textContent = "";
+    try {
+      const { error } = await client.auth.signInWithOtp({
+        email,
+        options: { emailRedirectTo: window.location.origin + "/admin/" }
+      });
+      if (error) throw error;
+      $("#authMessage").textContent = "Lien sécurisé envoyé. Consultez votre boîte courriel et ouvrez le lien sur cet appareil.";
+    } catch (error) {
+      $("#authMessage").textContent = error.message || "Impossible d'envoyer le lien.";
+    } finally {
+      button.disabled = false;
+      button.textContent = "Recevoir mon lien sécurisé";
+    }
+  });
+
+  $("#logoutButton").addEventListener("click", async () => {
+    await client.auth.signOut();
+    window.location.reload();
+  });
+
+  client.auth.onAuthStateChange((_event, session) => {
+    if (session) setTimeout(() => checkAdmin(session), 0);
+  });
+
+  $$(".nav-item").forEach(button => button.addEventListener("click", () => showView(button.dataset.view)));
+  $$("[data-go]").forEach(button => button.addEventListener("click", () => showView(button.dataset.go)));
+
+  function showView(view) {
+    currentView = view;
+    $$(".view").forEach(section => section.classList.toggle("active", section.id === "view-" + view));
+    $$(".nav-item").forEach(button => button.classList.toggle("active", button.dataset.view === view));
+    const titles = {overview:"Vue d'ensemble",photos:"Photographies",bookings:"Réservations",services:"Services",testimonials:"Témoignages"};
+    $("#viewTitle").textContent = titles[view] || "Administration";
+    if (view === "photos") loadPhotos();
+    if (view === "bookings") loadBookings();
+    if (view === "services") loadServices();
+    if (view === "testimonials") loadTestimonials();
+  }
+
+  async function loadAll() {
+    await Promise.all([loadPhotos(), loadBookings(), loadServices(), loadTestimonials()]);
+    await loadOverview();
+  }
+
+  async function loadOverview() {
+    const [photos, bookings, services] = await Promise.all([
+      client.from("photos").select("id",{count:"exact",head:true}).eq("is_published",true),
+      client.from("booking_requests").select("id",{count:"exact",head:true}).eq("status","pending"),
+      client.from("services").select("id",{count:"exact",head:true}).eq("is_published",true)
+    ]);
+    $("#statPhotos").textContent = photos.count ?? "—";
+    $("#statBookings").textContent = bookings.count ?? "—";
+    $("#statServices").textContent = services.count ?? "—";
+    const {data,error} = await client.from("booking_requests").select("full_name,email,session_type,preferred_date,status").order("created_at",{ascending:false}).limit(5);
+    $("#recentBookings").innerHTML = error ? '<p class="empty-state">Impossible de charger les demandes.</p>' :
+      data.length ? data.map(item => '<div class="simple-row"><div><strong>'+escapeHtml(item.full_name)+'</strong><small>'+escapeHtml(item.session_type)+' · '+formatDate(item.preferred_date)+'</small></div><span class="draft">'+escapeHtml(statusLabel[item.status] || item.status)+'</span></div>').join("") :
+      '<p class="empty-state">Aucune demande pour le moment.</p>';
+  }
+
+  async function loadPhotos() {
+    const {data,error} = await client.from("photos").select("*").order("sort_order").order("created_at",{ascending:false});
+    if (error) { setNotice(error.message,true); return; }
+    $("#photoCount").textContent = data.length;
+    $("#photoGrid").innerHTML = data.length ? data.map(photo => '<article class="photo-card" data-id="'+photo.id+'"><img src="'+escapeHtml(photo.image_url)+'" alt="'+escapeHtml(photo.alt_text || photo.title || "")+'" loading="lazy"><div class="photo-card-body"><h3>'+escapeHtml(photo.title || "Sans titre")+'</h3><span class="photo-meta">'+escapeHtml(photo.category)+' · <span class="'+(photo.is_published?"published":"draft")+'">'+(photo.is_published?"Publié":"Brouillon")+'</span></span><div class="photo-actions"><button class="small-btn" data-photo-toggle="'+photo.id+'" data-published="'+photo.is_published+'">'+(photo.is_published?"Dépublier":"Publier")+'</button><button class="small-btn danger" data-photo-delete="'+photo.id+'">Supprimer</button></div></div></article>').join("") :
+      '<p class="empty-state">Aucune photographie enregistrée. Ajoutez votre première image ci-dessus.</p>';
+    $$("[data-photo-toggle]").forEach(button => button.addEventListener("click", async () => {
+      const {error} = await client.from("photos").update({is_published:button.dataset.published!=="true"}).eq("id",button.dataset.photoToggle);
+      if(error) setNotice(error.message,true); else {setNotice("Visibilité mise à jour."); await loadPhotos(); await loadOverview();}
+    }));
+    $$("[data-photo-delete]").forEach(button => button.addEventListener("click", async () => {
+      if(!window.confirm("Supprimer cette photographie de la galerie ?")) return;
+      const {error} = await client.from("photos").delete().eq("id",button.dataset.photoDelete);
+      if(error) setNotice(error.message,true); else {setNotice("Photographie supprimée."); await loadPhotos(); await loadOverview();}
+    }));
+  }
+
+  $("#photoForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const payload = {
+      title:form.get("title").trim(), category:form.get("category"),
+      image_url:form.get("image_url").trim(), alt_text:form.get("alt_text").trim() || form.get("title").trim(),
+      cloudinary_public_id:form.get("cloudinary_public_id").trim() || null,
+      is_published:form.get("is_published")==="on"
+    };
+    const {error} = await client.from("photos").insert(payload);
+    if(error) setNotice(error.message,true);
+    else {event.currentTarget.reset();setNotice("Photographie ajoutée.");await loadPhotos();await loadOverview();}
+  });
+
+  async function loadBookings() {
+    const {data,error} = await client.from("booking_requests").select("*").order("created_at",{ascending:false});
+    if(error) {setNotice(error.message,true);return;}
+    $("#bookingCount").textContent = data.length;
+    $("#bookingRows").innerHTML = data.length ? data.map(item => '<tr><td><span class="client-name">'+escapeHtml(item.full_name)+'</span><span class="client-email">'+escapeHtml(item.email)+'</span></td><td>'+escapeHtml(item.session_type)+'</td><td>'+formatDate(item.preferred_date)+(item.preferred_time?' · '+escapeHtml(item.preferred_time):'')+'</td><td><select data-booking-status="'+item.id+'">'+Object.entries(statusLabel).map(([key,label])=>'<option value="'+key+'" '+(item.status===key?'selected':'')+'>'+label+'</option>').join("")+'</select></td><td><a class="text-btn" href="mailto:'+encodeURIComponent(item.email)+'?subject='+encodeURIComponent("Votre demande de séance photo")+'">Écrire ↗</a></td></tr>').join("") :
+      '<tr><td colspan="5" class="empty-state">Aucune réservation reçue.</td></tr>';
+    $$("[data-booking-status]").forEach(select => select.addEventListener("change", async () => {
+      const {error} = await client.from("booking_requests").update({status:select.value}).eq("id",select.dataset.bookingStatus);
+      if(error) setNotice(error.message,true); else {setNotice("Statut de la demande mis à jour.");await loadBookings();await loadOverview();}
+    }));
+  }
+
+  async function loadServices() {
+    const {data,error} = await client.from("services").select("*").order("sort_order");
+    if(error){setNotice(error.message,true);return;}
+    $("#serviceList").innerHTML = data.length ? data.map(service=>'<div class="simple-row"><div><strong>'+escapeHtml(service.title)+'</strong><small>'+escapeHtml(service.slug)+' · '+(service.is_published?'Publié':'Brouillon')+'</small></div><button class="small-btn" data-service-toggle="'+service.id+'" data-published="'+service.is_published+'">'+(service.is_published?'Dépublier':'Publier')+'</button></div>').join("") : '<p class="empty-state">Aucun service enregistré.</p>';
+    $$("[data-service-toggle]").forEach(button=>button.addEventListener("click",async()=>{
+      const {error}=await client.from("services").update({is_published:button.dataset.published!=="true"}).eq("id",button.dataset.serviceToggle);
+      if(error)setNotice(error.message,true);else{setNotice("Service mis à jour.");await loadServices();await loadOverview();}
+    }));
+  }
+
+  $("#serviceForm").addEventListener("submit",async event=>{
+    event.preventDefault();const form=new FormData(event.currentTarget);
+    const {error}=await client.from("services").insert({title:form.get("title").trim(),slug:form.get("slug").trim().toLowerCase().replace(/[^a-z0-9-]/g,"-"),description:form.get("description").trim(),is_published:false});
+    if(error)setNotice(error.message,true);else{event.currentTarget.reset();setNotice("Service ajouté en brouillon.");await loadServices();await loadOverview();}
+  });
+
+  async function loadTestimonials() {
+    const {data,error}=await client.from("testimonials").select("*").order("sort_order");
+    if(error){setNotice(error.message,true);return;}
+    $("#testimonialList").innerHTML=data.length?data.map(item=>'<div class="simple-row"><div><strong>'+escapeHtml(item.client_name)+'</strong><small>'+escapeHtml(item.context||"")+' · '+(item.is_published?"Publié":"Brouillon")+'</small></div><button class="small-btn" data-testimonial-toggle="'+item.id+'" data-published="'+item.is_published+'">'+(item.is_published?"Dépublier":"Publier")+'</button></div>').join(""):'<p class="empty-state">Aucun témoignage enregistré.</p>';
+    $$("[data-testimonial-toggle]").forEach(button=>button.addEventListener("click",async()=>{
+      const {error}=await client.from("testimonials").update({is_published:button.dataset.published!=="true"}).eq("id",button.dataset.testimonialToggle);
+      if(error)setNotice(error.message,true);else{setNotice("Témoignage mis à jour.");await loadTestimonials();}
+    }));
+  }
+  $("#testimonialForm").addEventListener("submit",async event=>{
+    event.preventDefault();const form=new FormData(event.currentTarget);
+    const {error}=await client.from("testimonials").insert({client_name:form.get("client_name").trim(),context:form.get("context").trim(),quote:form.get("quote").trim(),is_published:form.get("is_published")==="on"});
+    if(error)setNotice(error.message,true);else{event.currentTarget.reset();setNotice("Témoignage ajouté en brouillon.");await loadTestimonials();}
+  });
+
+  client.auth.getSession().then(({data}) => checkAdmin(data.session));
+})();
