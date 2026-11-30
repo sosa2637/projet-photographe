@@ -82,16 +82,17 @@
     currentView = view;
     $$(".view").forEach(section => section.classList.toggle("active", section.id === "view-" + view));
     $$(".nav-item").forEach(button => button.classList.toggle("active", button.dataset.view === view));
-    const titles = {overview:"Vue d'ensemble",photos:"Photographies",bookings:"Réservations",services:"Services",testimonials:"Témoignages"};
+    const titles = {overview:"Vue d'ensemble",albums:"Albums photo",photos:"Photographies",bookings:"Réservations",services:"Services",testimonials:"Témoignages"};
     $("#viewTitle").textContent = titles[view] || "Administration";
-    if (view === "photos") loadPhotos();
+    if (view === "albums") loadAlbums();
+    if (view === "photos") { loadAlbums(); loadPhotos(); }
     if (view === "bookings") loadBookings();
     if (view === "services") loadServices();
     if (view === "testimonials") loadTestimonials();
   }
 
   async function loadAll() {
-    await Promise.all([loadPhotos(), loadBookings(), loadServices(), loadTestimonials()]);
+    await Promise.all([loadAlbums(), loadPhotos(), loadBookings(), loadServices(), loadTestimonials()]);
     await loadOverview();
   }
 
@@ -109,6 +110,43 @@
       data.length ? data.map(item => '<div class="simple-row"><div><strong>'+escapeHtml(item.full_name)+'</strong><small>'+escapeHtml(item.session_type)+' · '+formatDate(item.preferred_date)+'</small></div><span class="draft">'+escapeHtml(statusLabel[item.status] || item.status)+'</span></div>').join("") :
       '<p class="empty-state">Aucune demande pour le moment.</p>';
   }
+
+  let photoAlbums = [];
+
+  async function loadAlbums() {
+    const {data,error} = await client.from("photo_albums").select("*").order("sort_order").order("created_at",{ascending:false});
+    if(error){setNotice(error.message,true);return;}
+    photoAlbums = data || [];
+    $("#albumCount").textContent = photoAlbums.length;
+    const albumSelect = $("#photoAlbum");
+    if(albumSelect){
+      const selected = albumSelect.value;
+      albumSelect.innerHTML = '<option value="">Sans album</option>' + photoAlbums.map(album=>'<option value="'+escapeHtml(album.id)+'">'+escapeHtml(album.title)+'</option>').join("");
+      if(photoAlbums.some(album=>album.id===selected)) albumSelect.value=selected;
+    }
+    $("#albumList").innerHTML = photoAlbums.length ? photoAlbums.map(album=>'<div class="simple-row album-row"><div class="album-info">'+(album.cover_image_url?'<img src="'+escapeHtml(album.cover_image_url)+'" alt="" loading="lazy">':'<span class="album-placeholder">DM</span>')+'<div><strong>'+escapeHtml(album.title)+'</strong><small>'+escapeHtml(album.slug)+' · '+(album.is_published?'<span class="published">Publié</span>':'<span class="draft">Brouillon</span>')+'</small><small>'+escapeHtml(album.description||"Aucune description")+'</small></div></div><div class="album-actions"><button class="small-btn" data-album-toggle="'+escapeHtml(album.id)+'" data-published="'+album.is_published+'">'+(album.is_published?"Dépublier":"Publier")+'</button><button class="small-btn danger" data-album-delete="'+escapeHtml(album.id)+'">Supprimer</button></div></div>').join("") : '<p class="empty-state">Aucun album pour le moment. Créez votre première collection.</p>';
+    $("[data-album-toggle]").forEach(button=>button.addEventListener("click",async()=>{
+      const {error}=await client.from("photo_albums").update({is_published:button.dataset.published!=="true"}).eq("id",button.dataset.albumToggle);
+      if(error)setNotice(error.message,true);else{setNotice("Visibilité de l’album mise à jour.");await loadAlbums();}
+    }));
+    $("[data-album-delete]").forEach(button=>button.addEventListener("click",async()=>{
+      const {count,error:countError}=await client.from("photos").select("id",{count:"exact",head:true}).eq("album_id",button.dataset.albumDelete);
+      if(countError){setNotice(countError.message,true);return;}
+      if(count>0){setNotice("Cet album contient "+count+" photographie(s). Retirez-les de l’album avant de le supprimer.",true);return;}
+      if(!window.confirm("Supprimer cet album ?"))return;
+      const {error}=await client.from("photo_albums").delete().eq("id",button.dataset.albumDelete);
+      if(error)setNotice(error.message,true);else{setNotice("Album supprimé.");await loadAlbums();}
+    }));
+  }
+
+  $("#albumForm").addEventListener("submit",async event=>{
+    event.preventDefault();const formElement=event.currentTarget;const form=new FormData(formElement);
+    const title=String(form.get("title")||"").trim();
+    const slug=String(form.get("slug")||"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+    if(!slug){setNotice("Identifiant URL invalide.",true);return;}
+    const {error}=await client.from("photo_albums").insert({title,slug,description:String(form.get("description")||"").trim()||null,cover_image_url:String(form.get("cover_image_url")||"").trim()||null,is_published:form.get("is_published")==="on"});
+    if(error)setNotice(error.message,true);else{formElement.reset();setNotice("Album créé.");await loadAlbums();}
+  });
 
   async function loadPhotos() {
     const {data,error} = await client.from("photos").select("*").order("sort_order").order("created_at",{ascending:false});
@@ -174,6 +212,7 @@
       }
       const payload = {
         title,
+        album_id:String(form.get("album_id")||"").trim()||null,
         category:form.get("category"),
         image_url:imageUrl,
         alt_text:String(form.get("alt_text") || "").trim() || title,
