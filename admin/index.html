@@ -76,13 +76,13 @@
           <form id="photoForm" class="editor-grid">
             <div class="field"><label for="photoTitle">Titre</label><input id="photoTitle" name="title" required maxlength="120" placeholder="Ex. Portrait en lumière naturelle"></div>
             <div class="field"><label for="photoCategory">Catégorie</label><select id="photoCategory" name="category"><option value="portrait">Portrait</option><option value="art">Artistique</option><option value="other">Autres séries</option></select></div>
-            <div class="field field-wide"><label for="photoUrl">URL sécurisée de l'image</label><input id="photoUrl" name="image_url" type="url" required placeholder="https://res.cloudinary.com/…"></div>
+            <div class="field field-wide"><label for="photoFile">Téléverser une image</label><input id="photoFile" name="image_file" type="file" accept="image/jpeg,image/png,image/webp,image/avif"><small class="field-hint">JPG, PNG, WebP ou AVIF · 15 Mo maximum. Le téléversement direct nécessite la configuration Cloudinary.</small></div><div class="field field-wide"><label for="photoUrl">Ou coller une URL Cloudinary existante</label><input id="photoUrl" name="image_url" type="url" placeholder="https://res.cloudinary.com/…"></div>
             <div class="field"><label for="photoAlt">Texte alternatif</label><input id="photoAlt" name="alt_text" maxlength="180" placeholder="Description de la photographie"></div>
             <div class="field"><label for="photoPublicId">Cloudinary Public ID (facultatif)</label><input id="photoPublicId" name="cloudinary_public_id" placeholder="portfolio/portrait-01"></div>
             <label class="check-field"><input type="checkbox" name="is_published"> Publier immédiatement</label>
             <button class="primary-btn" type="submit">Ajouter à la galerie</button>
           </form>
-          <p class="helper">Les images doivent être hébergées sur Cloudinary. L'intégration du téléversement direct sera activée après configuration du preset sécurisé.</p>
+          <p class="helper">Les images téléversées sont envoyées directement vers Cloudinary avec un preset non signé limité aux images. Aucun secret Cloudinary n’est exposé dans le navigateur.</p>
         </div>
         <div class="panel"><div class="panel-heading"><div><p class="eyebrow">VOTRE COLLECTION</p><h2>Photographies</h2></div><span class="count" id="photoCount">0</span></div><div id="photoGrid" class="photo-grid"><p class="empty-state">Chargement…</p></div></div>
       </section>
