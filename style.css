@@ -853,3 +853,9 @@ html.light-mode .wedding-packages .package-intro { color:#555047; }
  .premium-services .service-card { min-height:240px; }
  .wedding-packages .package-intro { min-height:0; }
 }
+
+@media (max-width: 900px) {
+  .menu-toggle { display:block; }
+  .sidebar { transform:translateX(-100%); transition:transform .3s ease; }
+  body.sidebar-open .sidebar { transform:translateX(0); }
+}
