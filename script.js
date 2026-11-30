@@ -215,8 +215,10 @@
         })
       });
       const result = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(result.error || "L'envoi a échoué.");
-      rdvConfirm.textContent = "Merci " + (payload.nom || "") + " ! Votre demande a été transmise. Le photographe vous contactera pour confirmer la disponibilité.";
+      const emailNotice = response.ok
+        ? ""
+        : " Votre demande est bien enregistrée, mais l'avis courriel n'a pas pu être envoyé. Le photographe pourra la consulter dans son espace d'administration.";
+      rdvConfirm.textContent = "Merci " + (payload.nom || "") + " ! Votre demande a bien été enregistrée. Le photographe vous contactera pour confirmer la disponibilité." + emailNotice;
       rdvConfirm.setAttribute("role", "status");
       rdvForm.reset();
       if (dateMessage) dateMessage.textContent = "";
