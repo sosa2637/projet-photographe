@@ -1,6 +1,5 @@
 import { Resend } from "resend";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
 const RECIPIENT = "essongewane@gmail.com";
 const MAX_LENGTH = 5000;
 
@@ -39,6 +38,7 @@ export default async function handler(req, res) {
   }
 
   try {
+    const resend = new Resend(process.env.RESEND_API_KEY);
     const result = await resend.emails.send({
       from: "DM Photographie <contact@leslieewane.ca>",
       to: [RECIPIENT],
