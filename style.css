@@ -1597,3 +1597,32 @@ html.light-mode .service-card,html.light-mode .forfait-card,html.light-mode .tes
   .rdv-form-section { padding:20px !important; }
   .contact-page .page-hero { margin-left:-16px !important; margin-right:-16px !important; }
 }
+
+/* Portfolio category controls */
+.portfolio-toolbar {
+  display:flex; align-items:center; justify-content:space-between;
+  gap:18px; max-width:1380px; margin:0 auto 22px;
+}
+.portfolio-filters { display:flex; flex-wrap:wrap; gap:8px; }
+.portfolio-filter {
+  appearance:none; border:1px solid rgba(255,255,255,.2);
+  background:transparent; color:#c8c3b9;
+  padding:10px 16px; border-radius:999px;
+  font:600 .72rem "DM Sans",sans-serif;
+  letter-spacing:.06em; cursor:pointer;
+  transition:background .2s ease,border-color .2s ease,color .2s ease;
+}
+.portfolio-filter:hover,.portfolio-filter.is-active {
+  background:#c8a96a; border-color:#c8a96a; color:#101010;
+}
+.portfolio-count { color:#aaa49a; font-size:.76rem; white-space:nowrap; }
+.gallery img[hidden] { display:none !important; }
+.gallery img { cursor:zoom-in; }
+html.light-mode .portfolio-filter { color:#555047; border-color:rgba(0,0,0,.2); }
+html.light-mode .portfolio-filter.is-active { color:#111; border-color:#c8a96a; }
+html.light-mode .portfolio-count { color:#625d54; }
+@media(max-width:640px) {
+  .portfolio-toolbar { align-items:flex-start; flex-direction:column; }
+  .portfolio-filters { gap:6px; }
+  .portfolio-filter { padding:9px 12px; font-size:.68rem; }
+}
