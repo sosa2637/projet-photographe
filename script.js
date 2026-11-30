@@ -1,6 +1,6 @@
 /* Interactions communes du site Delor Maxime Photographe. */
 (() => {
-  "use strict";
+  "use strict";\n  document.documentElement.classList.add("js");
 
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
