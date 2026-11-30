@@ -39,6 +39,7 @@
       <p class="sidebar-label">ESPACE DE TRAVAIL</p>
       <nav class="admin-nav" aria-label="Navigation administration">
         <button class="nav-item active" data-view="overview"><span>⌂</span>Vue d'ensemble</button>
+        <button class="nav-item" data-view="albums"><span>▤</span>Albums</button>
         <button class="nav-item" data-view="photos"><span>▧</span>Photographies</button>
         <button class="nav-item" data-view="bookings"><span>▦</span>Réservations</button>
         <button class="nav-item" data-view="services"><span>◇</span>Services</button>
@@ -70,12 +71,28 @@
         <div class="panel"><div class="panel-heading"><div><p class="eyebrow">ACTIVITÉ RÉCENTE</p><h2>Dernières demandes</h2></div><button class="text-btn" data-go="bookings">Voir toutes les demandes ↗</button></div><div id="recentBookings" class="empty-state">Chargement…</div></div>
       </section>
 
+      <section class="view" id="view-albums">
+        <div class="panel">
+          <div class="panel-heading"><div><p class="eyebrow">COLLECTIONS &amp; SÉRIES</p><h2>Créer un album</h2></div></div>
+          <form id="albumForm" class="editor-grid">
+            <div class="field"><label for="albumTitle">Nom de l’album</label><input id="albumTitle" name="title" required maxlength="120" placeholder="Ex. Portraits en studio"></div>
+            <div class="field"><label for="albumSlug">Identifiant URL</label><input id="albumSlug" name="slug" required maxlength="140" placeholder="portraits-en-studio"></div>
+            <div class="field field-wide"><label for="albumDescription">Description</label><textarea id="albumDescription" name="description" rows="3" maxlength="500"></textarea></div>
+            <div class="field field-wide"><label for="albumCover">URL de couverture (facultatif)</label><input id="albumCover" name="cover_image_url" type="url" placeholder="https://res.cloudinary.com/…"></div>
+            <label class="check-field"><input type="checkbox" name="is_published"> Publier l’album</label>
+            <button class="primary-btn" type="submit">Créer l’album</button>
+          </form>
+        </div>
+        <div class="panel"><div class="panel-heading"><div><p class="eyebrow">VOTRE ORGANISATION</p><h2>Albums photo</h2></div><span class="count" id="albumCount">0</span></div><div id="albumList" class="simple-list"><p class="empty-state">Chargement…</p></div></div>
+      </section>
+
       <section class="view" id="view-photos">
         <div class="panel">
           <div class="panel-heading"><div><p class="eyebrow">BIBLIOTHÈQUE VISUELLE</p><h2>Ajouter une photographie</h2></div></div>
           <form id="photoForm" class="editor-grid">
             <div class="field"><label for="photoTitle">Titre</label><input id="photoTitle" name="title" required maxlength="120" placeholder="Ex. Portrait en lumière naturelle"></div>
             <div class="field"><label for="photoCategory">Catégorie</label><select id="photoCategory" name="category"><option value="portrait">Portrait</option><option value="art">Artistique</option><option value="other">Autres séries</option></select></div>
+            <div class="field field-wide"><label for="photoAlbum">Album associé (facultatif)</label><select id="photoAlbum" name="album_id"><option value="">Sans album</option></select></div>
             <div class="field field-wide"><label for="photoFile">Téléverser une image</label><input id="photoFile" name="image_file" type="file" accept="image/jpeg,image/png,image/webp,image/avif"><small class="field-hint">JPG, PNG, WebP ou AVIF · 15 Mo maximum. Le téléversement direct nécessite la configuration Cloudinary.</small></div><div class="field field-wide"><label for="photoUrl">Ou coller une URL Cloudinary existante</label><input id="photoUrl" name="image_url" type="url" placeholder="https://res.cloudinary.com/…"></div>
             <div class="field"><label for="photoAlt">Texte alternatif</label><input id="photoAlt" name="alt_text" maxlength="180" placeholder="Description de la photographie"></div>
             <div class="field"><label for="photoPublicId">Cloudinary Public ID (facultatif)</label><input id="photoPublicId" name="cloudinary_public_id" placeholder="portfolio/portrait-01"></div>
