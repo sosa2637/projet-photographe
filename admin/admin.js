@@ -129,16 +129,69 @@
 
   $("#photoForm").addEventListener("submit", async event => {
     event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    const payload = {
-      title:form.get("title").trim(), category:form.get("category"),
-      image_url:form.get("image_url").trim(), alt_text:form.get("alt_text").trim() || form.get("title").trim(),
-      cloudinary_public_id:form.get("cloudinary_public_id").trim() || null,
-      is_published:form.get("is_published")==="on"
-    };
-    const {error} = await client.from("photos").insert(payload);
-    if(error) setNotice(error.message,true);
-    else {event.currentTarget.reset();setNotice("Photographie ajoutée.");await loadPhotos();await loadOverview();}
+    const formElement = event.currentTarget;
+    const form = new FormData(formElement);
+    const file = form.get("image_file");
+    const existingUrl = String(form.get("image_url") || "").trim();
+    const title = String(form.get("title") || "").trim();
+    const submitButton = formElement.querySelector('button[type="submit"]');
+    if (!(file instanceof File && file.size > 0) && !existingUrl) {
+      setNotice("Choisissez une image ou fournissez une URL Cloudinary.", true);
+      return;
+    }
+    if (file instanceof File && file.size > 0) {
+      if (!["image/jpeg","image/png","image/webp","image/avif"].includes(file.type)) {
+        setNotice("Format non accepté. Utilisez JPG, PNG, WebP ou AVIF.", true);
+        return;
+      }
+      if (file.size > 15 * 1024 * 1024) {
+        setNotice("L’image dépasse la limite de 15 Mo.", true);
+        return;
+      }
+    }
+    submitButton.disabled = true;
+    submitButton.textContent = "Enregistrement…";
+    try {
+      let imageUrl = existingUrl;
+      let publicId = String(form.get("cloudinary_public_id") || "").trim() || null;
+      if (file instanceof File && file.size > 0) {
+        if (!CONFIG.cloudinaryCloudName || !CONFIG.cloudinaryUploadPreset) {
+          throw new Error("Le téléversement Cloudinary n’est pas encore configuré. Ajoutez le nom du cloud et le preset dans admin/config.js, ou utilisez une URL Cloudinary existante.");
+        }
+        setNotice("Téléversement de l’image vers Cloudinary…");
+        const uploadData = new FormData();
+        uploadData.append("file", file);
+        uploadData.append("upload_preset", CONFIG.cloudinaryUploadPreset);
+        uploadData.append("folder", "delor-maxime/portfolio");
+        const response = await fetch("https://api.cloudinary.com/v1_1/" + encodeURIComponent(CONFIG.cloudinaryCloudName) + "/image/upload", {
+          method: "POST",
+          body: uploadData
+        });
+        const uploaded = await response.json();
+        if (!response.ok) throw new Error(uploaded.error?.message || "Le téléversement Cloudinary a échoué.");
+        imageUrl = uploaded.secure_url;
+        publicId = uploaded.public_id;
+      }
+      const payload = {
+        title,
+        category:form.get("category"),
+        image_url:imageUrl,
+        alt_text:String(form.get("alt_text") || "").trim() || title,
+        cloudinary_public_id:publicId,
+        is_published:form.get("is_published")==="on"
+      };
+      const {error} = await client.from("photos").insert(payload);
+      if(error) throw error;
+      formElement.reset();
+      setNotice("Photographie ajoutée à la bibliothèque.");
+      await loadPhotos();
+      await loadOverview();
+    } catch (error) {
+      setNotice(error.message || "Impossible d’ajouter cette photographie.", true);
+    } finally {
+      submitButton.disabled = false;
+      submitButton.textContent = "Ajouter à la galerie";
+    }
   });
 
   async function loadBookings() {
