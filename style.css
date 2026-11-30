@@ -1169,3 +1169,69 @@ html.light-mode .home-services .section-title { color:#202020; }
 @media (max-width:640px) {
   body > .content { padding-left:20px; padding-right:20px; }
 }
+
+/* DEFINITIVE SIDEBAR/CANVAS LAYOUT — direct body children on every HTML page */
+@media (min-width: 901px) {
+  html, body {
+    width:100% !important;
+    max-width:100% !important;
+    margin:0 !important;
+    padding:0 !important;
+    overflow-x:clip;
+  }
+  body > :not(.sidebar):not(.menu-toggle):not(.lightbox) {
+    position:relative;
+    left:var(--sidebar-width) !important;
+    width:calc(100% - var(--sidebar-width)) !important;
+    max-width:none !important;
+    margin-left:0 !important;
+    margin-right:0 !important;
+    box-sizing:border-box !important;
+  }
+  body > .sidebar {
+    position:fixed !important;
+    left:0 !important;
+    top:0 !important;
+    bottom:0 !important;
+    width:var(--sidebar-width) !important;
+    height:100vh !important;
+    height:100dvh !important;
+    margin:0 !important;
+    z-index:2000 !important;
+  }
+  body > .hero {
+    min-height:100vh;
+    min-height:100svh;
+  }
+  body > .contact-wrapper {
+    width:calc(100% - var(--sidebar-width) - 80px) !important;
+    margin:64px 40px !important;
+  }
+  body > .lightbox {
+    position:fixed !important;
+    inset:0 !important;
+    width:100vw !important;
+    height:100vh !important;
+    margin:0 !important;
+    left:0 !important;
+    z-index:3000 !important;
+  }
+}
+@media (max-width:900px) {
+  html, body { width:100% !important; max-width:100% !important; margin:0 !important; padding:0 !important; }
+  body > :not(.sidebar):not(.menu-toggle):not(.lightbox) {
+    position:static;
+    left:auto !important;
+    width:100% !important;
+    max-width:none !important;
+    margin-left:0 !important;
+    margin-right:0 !important;
+    box-sizing:border-box !important;
+  }
+  body > .contact-wrapper {
+    width:calc(100% - 32px) !important;
+    margin:86px 16px 24px !important;
+  }
+  body > .sidebar { position:fixed !important; left:0 !important; }
+  body > .lightbox { position:fixed !important; inset:0 !important; width:100vw !important; margin:0 !important; left:0 !important; }
+}
