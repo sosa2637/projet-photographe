@@ -1,201 +1,223 @@
-/* ---------------------------------------------------
-   LIGHTBOX (Portfolio)
-----------------------------------------------------*/
-const images = document.querySelectorAll(".gallery img");
-const lightbox = document.getElementById("lightbox");
-const lightboxImg = document.getElementById("lightboxImg");
-const closeBtn = document.getElementById("lightboxClose");
-const prevBtn = document.getElementById("prevImg");
-const nextBtn = document.getElementById("nextImg");
+/* Interactions communes du site Delor Maxime Photographe. */
+(() => {
+  "use strict";
 
-let currentIndex = 0;
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 
-if (lightbox && images.length > 0) {
+  // Theme: fonctionne aussi sur les pages qui n'affichent pas le contrôle.
+  const themeToggle = $("#themeToggle");
+  const savedTheme = localStorage.getItem("theme");
+  if (savedTheme === "light") document.documentElement.classList.add("light-mode");
 
-    images.forEach((img, i) => {
-        img.addEventListener("click", () => {
-            currentIndex = i;
-            lightboxImg.src = img.src;
-            lightbox.style.display = "flex";
-        });
-    });
-
-    function showImage(index) {
-        if (index < 0) index = images.length - 1;
-        if (index >= images.length) index = 0;
-        currentIndex = index;
-        lightboxImg.src = images[currentIndex].src;
-    }
-
-    closeBtn?.addEventListener("click", () => lightbox.style.display = "none");
-    prevBtn?.addEventListener("click", () => showImage(currentIndex - 1));
-    nextBtn?.addEventListener("click", () => showImage(currentIndex + 1));
-
-    // Fermeture par clic en dehors
-    lightbox.addEventListener("click", (e) => {
-        if (e.target === lightbox) lightbox.style.display = "none";
-    });
-
-    // Fermeture par ESC
-    document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape") lightbox.style.display = "none";
-    });
-}
-
-/* ============================
-   THEME MODE SWITCH INTELLIGENT
-============================ */
-
-// Charger le thème sauvegardé
-if (localStorage.getItem("theme") === "light") {
-    document.documentElement.classList.add("light-mode");
-}
-
-// Mettre à jour l’icône au chargement
-updateThemeIcon();
-
-document.getElementById("themeToggle").addEventListener("click", (e) => {
-    e.preventDefault();
-
-    // Basculer le thème
+  const updateThemeIcon = () => {
+    if (!themeToggle) return;
+    const isLight = document.documentElement.classList.contains("light-mode");
+    themeToggle.textContent = isLight ? "🌙" : "☀️";
+    themeToggle.setAttribute("aria-label", isLight ? "Activer le thème sombre" : "Activer le thème clair");
+    themeToggle.setAttribute("title", isLight ? "Thème sombre" : "Thème clair");
+  };
+  updateThemeIcon();
+  themeToggle?.addEventListener("click", (event) => {
+    event.preventDefault();
     document.documentElement.classList.toggle("light-mode");
-
-    // Sauvegarder le choix
-    if (document.documentElement.classList.contains("light-mode")) {
-        localStorage.setItem("theme", "light");
-    } else {
-        localStorage.setItem("theme", "dark");
-    }
-
-    // Mettre à jour l’icône
+    localStorage.setItem("theme", document.documentElement.classList.contains("light-mode") ? "light" : "dark");
     updateThemeIcon();
-});
+  });
 
-// Fonction qui change l’icône automatiquement
-function updateThemeIcon() {
-    const btn = document.getElementById("themeToggle");
+  // Navigation mobile accessible.
+  const menuToggle = $("#menuToggle");
+  const sidebar = $(".sidebar");
+  const closeMenu = () => {
+    document.body.classList.remove("sidebar-open");
+    menuToggle?.setAttribute("aria-expanded", "false");
+  };
+  menuToggle?.setAttribute("aria-expanded", "false");
+  menuToggle?.setAttribute("aria-label", "Ouvrir le menu");
+  menuToggle?.addEventListener("click", () => {
+    const open = document.body.classList.toggle("sidebar-open");
+    menuToggle.setAttribute("aria-expanded", String(open));
+    menuToggle.setAttribute("aria-label", open ? "Fermer le menu" : "Ouvrir le menu");
+  });
+  $$(".sidebar a").forEach((link) => link.addEventListener("click", closeMenu));
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closeMenu();
+  });
 
-    if (document.documentElement.classList.contains("light-mode")) {
-        btn.textContent = "🌙"; // bouton = passer au mode sombre
-    } else {
-        btn.textContent = "☀️"; // bouton = passer au mode clair
-    }
-}
-
-/* ---------------------------------------------------
-   HAMBURGER MENU
-----------------------------------------------------*/
-const menuToggle = document.getElementById("menuToggle");
-menuToggle?.addEventListener("click", () => {
-    document.body.classList.toggle("sidebar-open");
-});
-
-/* ---------------------------------------------------
-   SCROLL REVEAL
-----------------------------------------------------*/
-function reveal() {
-    const elements = document.querySelectorAll(".reveal:not(.active)");
-    const windowHeight = window.innerHeight;
-
-    elements.forEach(el => {
-        const position = el.getBoundingClientRect().top;
-        if (position < windowHeight - 100) {
-            el.classList.add("active");
+  // Apparition progressive, avec fallback pour navigateurs anciens.
+  const revealElements = $$(".reveal");
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver((entries, currentObserver) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("active");
+          currentObserver.unobserve(entry.target);
         }
-    });
-}
+      });
+    }, { threshold: 0.12 });
+    revealElements.forEach((element) => observer.observe(element));
+  } else {
+    revealElements.forEach((element) => element.classList.add("active"));
+  }
 
-window.addEventListener("scroll", reveal);
-reveal();
-
-/* ---------------------------------------------------
-   TYPING EFFECT (Accueil)
-----------------------------------------------------*/
-const typingEl = document.getElementById("typingText");
-
-if (typingEl) {
-    const texts = [
-        "Photographe de mariages",
-        "Portraits & familles",
-        "Événements & corporatif"
-    ];
-    let textIndex = 0;
-    let charIndex = 0;
-    let deleting = false;
-
-    function type() {
-        const text = texts[textIndex];
-
-        if (!deleting) {
-            charIndex++;
-            typingEl.textContent = text.substring(0, charIndex);
-
-            if (charIndex === text.length) {
-                deleting = true;
-                setTimeout(type, 1500);
-                return;
-            }
-        } else {
-            charIndex--;
-            typingEl.textContent = text.substring(0, charIndex);
-
-            if (charIndex === 0) {
-                deleting = false;
-                textIndex = (textIndex + 1) % texts.length;
-            }
-        }
-
-        const speed = deleting ? 60 : 100;
-        setTimeout(type, speed);
-    }
-
+  // Effet typographique uniquement sur l'accueil.
+  const typingEl = $("#typingText");
+  if (typingEl && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const phrases = ["Photographe de mariages", "Portraits & familles", "Événements & corporatif"];
+    let phraseIndex = 0, charIndex = 0, deleting = false;
+    const type = () => {
+      const phrase = phrases[phraseIndex];
+      charIndex += deleting ? -1 : 1;
+      typingEl.textContent = phrase.slice(0, charIndex);
+      let delay = deleting ? 45 : 85;
+      if (!deleting && charIndex === phrase.length) { deleting = true; delay = 1500; }
+      else if (deleting && charIndex === 0) { deleting = false; phraseIndex = (phraseIndex + 1) % phrases.length; delay = 350; }
+      window.setTimeout(type, delay);
+    };
     type();
-}
+  } else if (typingEl) {
+    typingEl.textContent = "Mariages · Portraits · Événements";
+  }
 
-/* ---------------------------------------------------
-   FORMULAIRE RENDEZ-VOUS
-----------------------------------------------------*/
-const rdvForm = document.getElementById("rdvForm");
-const rdvDateInput = document.getElementById("rdvDate");
-const dateMessage = document.getElementById("dateMessage");
-const rdvConfirm = document.getElementById("rdvConfirm");
-
-if (rdvDateInput) {
-    rdvDateInput.addEventListener("change", () => {
-        const value = rdvDateInput.value;
-        if (!value) {
-            dateMessage.textContent = "";
-            return;
-        }
-
-        const selected = new Date(value + "T00:00:00");
-        const day = selected.getDay(); // 0 = dimanche
-
-        if (day === 0) {
-            dateMessage.textContent = "⚠ Les dimanches ne sont généralement pas disponibles.";
-            dateMessage.style.color = "#e67e22";
-        } else {
-            dateMessage.textContent = "✅ Date en principe disponible.";
-            dateMessage.style.color = "#2ecc71";
-        }
+  // Galerie: lightbox pilotable au clavier.
+  const galleryImages = $$(".gallery img");
+  const lightbox = $("#lightbox");
+  const lightboxImg = $("#lightboxImg");
+  let currentIndex = 0;
+  const showImage = (index) => {
+    if (!galleryImages.length || !lightboxImg) return;
+    currentIndex = (index + galleryImages.length) % galleryImages.length;
+    const source = galleryImages[currentIndex];
+    lightboxImg.src = source.currentSrc || source.src;
+    lightboxImg.alt = source.alt || "Photographie en plein écran";
+  };
+  const closeLightbox = () => {
+    if (!lightbox) return;
+    lightbox.style.display = "none";
+    lightbox.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("lightbox-open");
+  };
+  if (lightbox && lightboxImg && galleryImages.length) {
+    galleryImages.forEach((image, index) => {
+      image.tabIndex = 0;
+      image.setAttribute("role", "button");
+      image.setAttribute("aria-label", "Agrandir : " + (image.alt || "photographie"));
+      const open = () => {
+        showImage(index);
+        lightbox.style.display = "flex";
+        lightbox.setAttribute("aria-hidden", "false");
+        document.body.classList.add("lightbox-open");
+        $("#lightboxClose")?.focus();
+      };
+      image.addEventListener("click", open);
+      image.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") { event.preventDefault(); open(); }
+      });
     });
-}
-
-if (rdvForm) {
-    rdvForm.addEventListener("submit", (e) => {
-        e.preventDefault();
-
-        const formData = new FormData(rdvForm);
-        const nom = formData.get("nom");
-        const type = formData.get("type");
-        const date = formData.get("date");
-
-        rdvConfirm.textContent =
-            `Merci ${nom}! Votre demande pour "${type}" le ${date} a bien été envoyée.`;
-
-        rdvConfirm.style.opacity = 1;
-
-        rdvForm.reset();
-        dateMessage.textContent = "";
+    $("#lightboxClose")?.addEventListener("click", closeLightbox);
+    $("#prevImg")?.addEventListener("click", () => showImage(currentIndex - 1));
+    $("#nextImg")?.addEventListener("click", () => showImage(currentIndex + 1));
+    lightbox.addEventListener("click", (event) => { if (event.target === lightbox) closeLightbox(); });
+    document.addEventListener("keydown", (event) => {
+      if (lightbox.getAttribute("aria-hidden") === "false") {
+        if (event.key === "Escape") closeLightbox();
+        if (event.key === "ArrowLeft") showImage(currentIndex - 1);
+        if (event.key === "ArrowRight") showImage(currentIndex + 1);
+      }
     });
-}
+  }
+
+  // Date de réservation: indication uniquement, aucune fausse disponibilité garantie.
+  const rdvDate = $("#rdvDate");
+  const dateMessage = $("#dateMessage");
+  if (rdvDate && dateMessage) {
+    rdvDate.min = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    rdvDate.addEventListener("change", () => {
+      if (!rdvDate.value) { dateMessage.textContent = ""; return; }
+      const selected = new Date(rdvDate.value + "T12:00:00");
+      dateMessage.textContent = selected.getDay() === 0
+        ? "Les dimanches peuvent nécessiter une confirmation particulière."
+        : "Date souhaitée enregistrée — elle sera confirmée après vérification.";
+      dateMessage.style.color = "#b88a32";
+    });
+  }
+
+  // La demande RDV passe maintenant par la même API fiable que le contact.
+  const rdvForm = $("#rdvForm");
+  const rdvConfirm = $("#rdvConfirm");
+  const submitBooking = async (event) => {
+    event.preventDefault();
+    if (!rdvForm || !rdvConfirm) return;
+    const button = $('button[type="submit"]', rdvForm);
+    const originalText = button?.textContent;
+    if (button) { button.disabled = true; button.textContent = "Envoi…"; }
+    rdvConfirm.textContent = "";
+    try {
+      const form = new FormData(rdvForm);
+      const payload = Object.fromEntries(form.entries());
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...payload,
+          sujet: "Demande de rendez-vous photo",
+          message: [
+            "Nouvelle demande de rendez-vous",
+            "Type : " + (payload.type || ""),
+            "Date : " + (payload.date || ""),
+            "Heure : " + (payload.heure || "À définir"),
+            "Téléphone : " + (payload.telephone || "Non fourni"),
+            "Détails : " + (payload.message || "Aucun")
+          ].join("\n")
+        })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "L'envoi a échoué.");
+      rdvConfirm.textContent = "Merci " + (payload.nom || "") + " ! Votre demande a été transmise. Le photographe vous contactera pour confirmer la disponibilité.";
+      rdvConfirm.setAttribute("role", "status");
+      rdvForm.reset();
+      if (dateMessage) dateMessage.textContent = "";
+    } catch (error) {
+      rdvConfirm.textContent = error.message || "Impossible d'envoyer la demande. Réessayez ou contactez directement le photographe.";
+      rdvConfirm.setAttribute("role", "alert");
+    } finally {
+      if (button) { button.disabled = false; button.textContent = originalText || "Envoyer la demande"; }
+    }
+  };
+  rdvForm?.addEventListener("submit", submitBooking);
+
+  // Contact: retours intégrés, sans alert bloquante.
+  const contactForm = $("#contactForm");
+  if (contactForm) {
+    const status = document.createElement("p");
+    status.className = "form-status";
+    status.setAttribute("role", "status");
+    contactForm.append(status);
+    contactForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const button = $('button[type="submit"]', contactForm);
+      const originalText = button?.textContent;
+      if (button) { button.disabled = true; button.textContent = "Envoi…"; }
+      status.textContent = "";
+      status.className = "form-status";
+      try {
+        const payload = Object.fromEntries(new FormData(contactForm).entries());
+        const response = await fetch("/api/contact", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(result.error || "L'envoi a échoué.");
+        status.textContent = "Merci ! Votre message a bien été envoyé.";
+        status.classList.add("success");
+        contactForm.reset();
+      } catch (error) {
+        status.textContent = error.message || "Impossible d'envoyer le message. Réessayez plus tard.";
+        status.classList.add("error");
+      } finally {
+        if (button) { button.disabled = false; button.textContent = originalText || "Envoyer"; }
+      }
+    });
+  }
+})();
