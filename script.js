@@ -80,15 +80,43 @@
     typingEl.textContent = "Mariages · Portraits · Événements";
   }
 
+
+  // Filtres de la galerie portfolio.
+  const portfolioFilters = $(".portfolio-filter");
+  const portfolioCount = $("#portfolioCount");
+  const portfolioItems = $(".gallery img");
+  let activePortfolioFilter = "all";
+  const visiblePortfolioItems = () => portfolioItems.filter((image) => !image.hidden);
+  const updatePortfolioFilter = (filter) => {
+    activePortfolioFilter = filter;
+    portfolioFilters.forEach((button) => {
+      const active = button.dataset.filter === filter;
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+    portfolioItems.forEach((image) => {
+      image.hidden = filter !== "all" && image.dataset.category !== filter;
+    });
+    if (portfolioCount) {
+      const count = visiblePortfolioItems().length;
+      portfolioCount.textContent = count + (count > 1 ? " photographies" : " photographie");
+    }
+  };
+  portfolioFilters.forEach((button) => {
+    button.addEventListener("click", () => updatePortfolioFilter(button.dataset.filter || "all"));
+  });
+
   // Galerie: lightbox pilotable au clavier.
-  const galleryImages = $$(".gallery img");
+  const galleryImages = $(".gallery img");
+  const currentGalleryImages = () => galleryImages.filter((image) => !image.hidden);
   const lightbox = $("#lightbox");
   const lightboxImg = $("#lightboxImg");
   let currentIndex = 0;
   const showImage = (index) => {
-    if (!galleryImages.length || !lightboxImg) return;
-    currentIndex = (index + galleryImages.length) % galleryImages.length;
-    const source = galleryImages[currentIndex];
+    const visibleImages = currentGalleryImages();
+    if (!visibleImages.length || !lightboxImg) return;
+    currentIndex = (index + visibleImages.length) % visibleImages.length;
+    const source = visibleImages[currentIndex];
     lightboxImg.src = source.currentSrc || source.src;
     lightboxImg.alt = source.alt || "Photographie en plein écran";
   };
@@ -104,7 +132,9 @@
       image.setAttribute("role", "button");
       image.setAttribute("aria-label", "Agrandir : " + (image.alt || "photographie"));
       const open = () => {
-        showImage(index);
+        const visibleIndex = currentGalleryImages().indexOf(image);
+        if (visibleIndex < 0) return;
+        showImage(visibleIndex);
         lightbox.style.display = "flex";
         lightbox.setAttribute("aria-hidden", "false");
         document.body.classList.add("lightbox-open");
