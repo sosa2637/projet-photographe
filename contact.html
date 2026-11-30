@@ -13,23 +13,28 @@
 <body class="fade-in">
   <button class="menu-toggle" id="menuToggle" type="button">☰</button>
   <aside class="sidebar">
-    <nav aria-label="Navigation principale">
-      <img src="logo.svg" alt="Logo Delor Maxime Photographe">
-      <ul>
-        <li><a href="index.html">Accueil</a></li>
-        <li><a href="a-propos.html">À propos</a></li>
-        <li><a href="portfolio.html">Portfolio</a></li>
-        <li><a href="forfaits-mariage.html">Forfaits Mariage</a></li>
-        <li><a href="services.html">Services</a></li>
-        <li><a href="temoignages.html">Témoignages</a></li>
-        <li><a href="rendez-vous.html">Rendez-vous</a></li>
-        <li><a class="active" href="contact.html">Contact</a></li>
-        <li><a href="#" id="themeToggle">☀️</a></li>
-      </ul>
-    </nav>
-  </aside>
+  <nav aria-label="Navigation principale">
+    <a class="brand" href="index.html" aria-label="Delor Maxime — accueil"><img src="logo.svg" alt="Logo Delor Maxime Photographe"></a>
+    <ul>
+      <li><a  href="index.html">Accueil</a></li>
+      <li><a  href="a-propos.html">À propos</a></li>
+      <li><a  href="portfolio.html">Portfolio</a></li>
+      <li><a  href="forfaits-mariage.html">Forfaits mariage</a></li>
+      <li><a  href="services.html">Services</a></li>
+      <li><a  href="temoignages.html">Témoignages</a></li>
+      <li><a  href="rendez-vous.html">Rendez-vous</a></li>
+      <li><a class="active" aria-current="page" href="contact.html">Contact</a></li>
+      <li><a href="#" id="themeToggle" aria-label="Changer de thème">☀️</a></li>
+    </ul>
+    <p class="sidebar-note">Lévis · Québec</p>
+  </nav>
+</aside>
 
-  <main class="contact-wrapper reveal">
+  <main class="content contact-page">
+    <header class="page-hero reveal" style="--page-image:url('image/A1.jpg')">
+      <div class="page-hero-inner"><p class="eyebrow"><span class="kicker-line"></span> PHOTOGRAPHIE · LÉVIS, QUÉBEC</p><h1>Contact</h1><p>Un projet, une question ou une date à célébrer ? Écrivons la suite ensemble.</p></div>
+    </header>
+    <section class="contact-wrapper reveal">
     <div>
       <img src="image/00.jpg" alt="Photographie de Delor Maxime" loading="lazy">
     </div>
@@ -57,6 +62,7 @@
         <a href="mailto:essongewane@gmail.com" aria-label="Envoyer un courriel"><i class="fa fa-envelope"></i></a>
       </div>
     </div>
+    </section>
   </main>
   <script src="script.js" defer></script>
 </body>
