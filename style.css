@@ -1872,3 +1872,65 @@ html.light-mode .portfolio-count { color:#625d54; }
     grid-row: span 2;
   }
 }
+
+
+/* Portfolio — masonry naturel : conserve les proportions originales */
+.content .gallery {
+  display: block;
+  columns: 3 260px;
+  column-gap: clamp(12px, 1.25vw, 18px);
+  grid-template-columns: none;
+  grid-auto-rows: auto;
+  grid-auto-flow: initial;
+  width: 100%;
+  max-width: 1380px;
+  margin: 0 auto 64px;
+}
+
+.content .gallery img {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  margin: 0 0 clamp(12px, 1.25vw, 18px);
+  border: 1px solid rgba(224,197,143,.12);
+  border-radius: 2px;
+  object-fit: contain;
+  break-inside: avoid;
+  filter: saturate(.9);
+  transition: transform .55s cubic-bezier(.2,.65,.2,1),
+              filter .4s ease,
+              border-color .4s ease;
+}
+
+.content .gallery img:hover {
+  transform: translateY(-3px);
+  filter: saturate(1);
+  border-color: rgba(224,197,143,.48);
+  z-index: 1;
+}
+
+.content .gallery img[hidden] {
+  display: none !important;
+}
+
+@media (max-width: 900px) {
+  .content .gallery {
+    columns: 2 220px;
+    column-gap: 12px;
+  }
+  .content .gallery img {
+    margin-bottom: 12px;
+  }
+}
+
+@media (max-width: 600px) {
+  .content .gallery {
+    columns: 2 140px;
+    column-gap: 9px;
+    margin-bottom: 42px;
+  }
+  .content .gallery img {
+    margin-bottom: 9px;
+  }
+}
