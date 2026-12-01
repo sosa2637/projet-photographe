@@ -2156,3 +2156,114 @@ html.light-mode .premium-services .service-card { background: #f0ece4; }
   }
   .service-card-image { aspect-ratio: 16 / 9; }
 }
+
+
+/* Forfaits mariage — présentation éditoriale premium */
+.wedding-packages .forfait-card {
+  position: relative;
+  overflow: hidden;
+  padding: 0 !important;
+  background: #111112;
+  border: 1px solid rgba(200,169,106,.2);
+  transition: transform .45s ease, border-color .45s ease, box-shadow .45s ease;
+}
+.wedding-packages .forfait-card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(224,197,143,.58);
+  box-shadow: 0 20px 48px rgba(0,0,0,.25);
+}
+.package-image {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #1b1a18;
+}
+.package-image::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgba(8,8,9,.28), transparent 62%);
+}
+.package-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .8s cubic-bezier(.2,.65,.2,1), filter .5s ease;
+  filter: saturate(.88);
+}
+.wedding-packages .forfait-card:hover .package-image img {
+  transform: scale(1.045);
+  filter: saturate(1);
+}
+.wedding-packages .forfait-card > .service-number,
+.wedding-packages .forfait-card > h2,
+.wedding-packages .forfait-card > .forfait-price,
+.wedding-packages .forfait-card > .package-intro,
+.wedding-packages .forfait-card > ul,
+.wedding-packages .forfait-card > .text-link {
+  margin-left: 25px;
+  margin-right: 25px;
+}
+.wedding-packages .forfait-card > .service-number {
+  display: block;
+  margin-top: 25px;
+  color: var(--gold-light, #e8cf9d);
+  font-size: .65rem;
+  letter-spacing: .17em;
+}
+.wedding-packages .forfait-card > h2 { margin-top: 14px; }
+.wedding-packages .forfait-card > .forfait-price {
+  margin-top: 10px;
+  color: var(--gold-light, #e8cf9d);
+  font-size: .82rem;
+  letter-spacing: .06em;
+}
+.wedding-packages .forfait-card > .package-intro {
+  min-height: 0;
+  margin-top: 10px;
+  color: #d0c9bd;
+}
+.wedding-packages .forfait-card > ul {
+  padding-left: 18px;
+  margin-top: 18px;
+  margin-bottom: 28px;
+}
+.wedding-packages .forfait-card > .text-link {
+  margin-top: auto;
+  margin-bottom: 26px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(200,169,106,.18);
+}
+.wedding-packages .featured-package {
+  border-color: rgba(224,197,143,.55);
+  background: linear-gradient(180deg, rgba(200,169,106,.08), #111112 38%);
+}
+.wedding-packages .featured-package::before {
+  content: "LE PLUS COMPLET";
+  position: absolute;
+  z-index: 2;
+  top: 14px;
+  right: 14px;
+  padding: 8px 11px;
+  color: #17130c;
+  background: #e8cf9d;
+  font-size: .56rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+}
+html.light-mode .wedding-packages .forfait-card { background: #f0ece4; }
+html.light-mode .wedding-packages .forfait-card > .package-intro { color: #555047; }
+@media (max-width: 680px) {
+  .wedding-packages .forfait-card > .service-number,
+  .wedding-packages .forfait-card > h2,
+  .wedding-packages .forfait-card > .forfait-price,
+  .wedding-packages .forfait-card > .package-intro,
+  .wedding-packages .forfait-card > ul,
+  .wedding-packages .forfait-card > .text-link {
+    margin-left: 20px;
+    margin-right: 20px;
+  }
+  .package-image { aspect-ratio: 16 / 9; }
+}
