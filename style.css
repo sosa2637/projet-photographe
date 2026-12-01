@@ -1934,3 +1934,150 @@ html.light-mode .portfolio-count { color:#625d54; }
     margin-bottom: 9px;
   }
 }
+
+
+/* =========================================
+   À PROPOS — MISE EN PAGE ÉDITORIALE
+========================================= */
+.content .about-editorial {
+  display: grid;
+  grid-template-columns: minmax(280px, .82fr) minmax(0, 1.18fr);
+  align-items: center;
+  gap: clamp(38px, 7vw, 104px);
+  width: 100%;
+  max-width: 1260px;
+  margin: 0 auto clamp(56px, 8vw, 100px) !important;
+}
+.about-editorial .about-image {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+.about-image-frame {
+  position: relative;
+  padding: 12px;
+  border: 1px solid rgba(200,169,106,.42);
+  background: rgba(200,169,106,.035);
+}
+.about-image-frame::before {
+  content: "";
+  position: absolute;
+  inset: 22px -12px -12px 22px;
+  border: 1px solid rgba(200,169,106,.22);
+  pointer-events: none;
+}
+.about-image-frame img {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  max-height: 680px;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 0;
+  box-shadow: none;
+}
+.about-portrait figcaption {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+  color: var(--gold-light, #e8cf9d);
+  font-size: .65rem;
+  font-weight: 600;
+  letter-spacing: .17em;
+}
+.about-caption-line {
+  width: 30px;
+  height: 1px;
+  background: var(--gold, #c8a96a);
+}
+.about-caption-role {
+  width: 100%;
+  padding-left: 40px;
+  color: #8f8a81;
+  font-size: .58rem;
+  letter-spacing: .2em;
+}
+.about-editorial .about-story { width: 100%; }
+.about-kicker {
+  margin: 0 0 18px !important;
+  color: var(--gold-light, #e8cf9d) !important;
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .22em;
+}
+.about-editorial .about-story h2 {
+  max-width: 720px;
+  margin: 0 0 26px;
+  color: var(--paper, #f4f0e8);
+  font: 500 clamp(2.4rem, 4.2vw, 4.5rem)/1.08 "Playfair Display", Georgia, serif;
+  letter-spacing: -.035em;
+}
+.about-editorial .about-story h2 em {
+  color: var(--gold-light, #e8cf9d);
+  font-weight: 500;
+}
+.about-editorial .about-story p:not(.about-kicker) {
+  max-width: 68ch;
+  margin: 0 0 17px;
+  color: #bdb7ac;
+  font-size: .94rem;
+  line-height: 1.9;
+}
+.about-editorial .about-story .about-lead {
+  color: #eee8dc !important;
+  font-size: 1.08rem !important;
+  line-height: 1.75 !important;
+}
+.about-values {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 30px 0 28px;
+  padding: 18px 0;
+  border-top: 1px solid rgba(200,169,106,.25);
+  border-bottom: 1px solid rgba(200,169,106,.25);
+}
+.about-values div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.about-values span {
+  color: var(--gold-light, #e8cf9d);
+  font-size: .62rem;
+  letter-spacing: .16em;
+}
+.about-values strong {
+  color: var(--paper, #f4f0e8);
+  font: 500 clamp(.9rem, 1.3vw, 1.08rem) "Playfair Display", Georgia, serif;
+}
+.about-editorial .about-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+}
+html.light-mode .about-editorial .about-story h2,
+html.light-mode .about-values strong { color: #202020; }
+html.light-mode .about-editorial .about-story p:not(.about-kicker) { color: #555047; }
+html.light-mode .about-editorial .about-story .about-lead { color: #29251f !important; }
+@media (max-width: 900px) {
+  .content .about-editorial {
+    grid-template-columns: minmax(220px, .75fr) minmax(0, 1.25fr);
+    gap: 32px;
+  }
+}
+@media (max-width: 680px) {
+  .content .about-editorial {
+    grid-template-columns: 1fr;
+    gap: 38px;
+  }
+  .about-editorial .about-image { max-width: 430px; }
+  .about-image-frame img { max-height: 560px; }
+  .about-editorial .about-story h2 { font-size: clamp(2.35rem, 10vw, 3.5rem); }
+  .about-values { gap: 8px; }
+  .about-values strong { font-size: .9rem; }
+}
