@@ -28,13 +28,25 @@ export default async function handler(req, res) {
   const sessionType = clean(body.type, 40);
   const preferredDate = clean(body.date, 10);
   const preferredTime = clean(body.heure, 5);
-  const message = clean(body.message, 2000);
+  const message = clean(body.message, 5000);
   const allowedTypes = ["Portrait", "Famille", "Mariage", "Événement", "Corporatif"];
 
   if (!fullName || !email || !sessionType || !preferredDate) return res.status(400).json({ error: "Veuillez remplir les champs obligatoires." });
   if (!emailPattern.test(email)) return res.status(400).json({ error: "Adresse courriel invalide." });
   if (!allowedTypes.includes(sessionType)) return res.status(400).json({ error: "Type de séance invalide." });
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(preferredDate) || Number.isNaN(Date.parse(preferredDate + "T12:00:00")) || preferredDate < new Date().toISOString().slice(0, 10)) {
+  const dateParts = preferredDate.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  const requestedDate = dateParts ? new Date(Date.UTC(Number(dateParts[1]), Number(dateParts[2]) - 1, Number(dateParts[3]))) : null;
+  const validCalendarDate = requestedDate &&
+    requestedDate.getUTCFullYear() === Number(dateParts[1]) &&
+    requestedDate.getUTCMonth() === Number(dateParts[2]) - 1 &&
+    requestedDate.getUTCDate() === Number(dateParts[3]);
+  const quebecDateParts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Toronto", year: "numeric", month: "2-digit", day: "2-digit"
+  }).formatToParts(new Date());
+  const todayInQuebec = ["year", "month", "day"].map((part) =>
+    quebecDateParts.find((item) => item.type === part)?.value || ""
+  ).join("-");
+  if (!validCalendarDate || preferredDate < todayInQuebec) {
     return res.status(400).json({ error: "La date souhaitée est invalide." });
   }
   if (preferredTime && !/^([01]\d|2[0-3]):[0-5]\d$/.test(preferredTime)) return res.status(400).json({ error: "L'heure souhaitée est invalide." });
@@ -60,16 +72,20 @@ export default async function handler(req, res) {
     }
     let emailSent = false;
     if (process.env.RESEND_API_KEY) {
-      const resend = new Resend(process.env.RESEND_API_KEY);
-      const result = await resend.emails.send({
-        from: "DM Photographie <contact@leslieewane.ca>", to: [RECIPIENT], replyTo: email,
-        subject: "Nouvelle demande de rendez-vous photo",
-        text: ["Nouvelle demande de rendez-vous", "Nom : " + fullName, "Courriel : " + email,
-          "Téléphone : " + (phone || "Non fourni"), "Type : " + sessionType, "Date : " + preferredDate,
-          "Heure : " + (preferredTime || "À définir"), "Détails : " + (message || "Aucun")].join("\n")
-      });
-      emailSent = !result.error;
-      if (result.error) console.error("Resend rejected booking notification:", result.error.name || "unknown error");
+      try {
+        const resend = new Resend(process.env.RESEND_API_KEY);
+        const result = await resend.emails.send({
+          from: "DM Photographie <contact@leslieewane.ca>", to: [RECIPIENT], replyTo: email,
+          subject: "Nouvelle demande de rendez-vous photo",
+          text: ["Nouvelle demande de rendez-vous", "Nom : " + fullName, "Courriel : " + email,
+            "Téléphone : " + (phone || "Non fourni"), "Type : " + sessionType, "Date : " + preferredDate,
+            "Heure : " + (preferredTime || "À définir"), "Détails : " + (message || "Aucun")].join("\n")
+        });
+        emailSent = !result.error;
+        if (result.error) console.error("Resend rejected booking notification:", result.error.name || "unknown error");
+      } catch (emailError) {
+        console.error("Booking notification failed:", emailError?.message || "unknown error");
+      }
     }
     return res.status(200).json({ success: true, emailSent });
   } catch (error) {
