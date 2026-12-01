@@ -1680,3 +1680,17 @@ html.light-mode .portfolio-count { color:#625d54; }
   .hero .hero-subtitle { font-size: 1.25rem; }
   .hero::after { inset: 10px; }
 }
+
+
+/* Hero editorial — ajustement de lisibilité et cadrage */
+.hero {
+  background-position: center 38%;
+}
+.hero::before {
+  background:
+    linear-gradient(90deg, rgba(5,5,6,.91) 0%, rgba(5,5,6,.72) 44%, rgba(5,5,6,.24) 100%),
+    linear-gradient(0deg, rgba(5,5,6,.62) 0%, rgba(5,5,6,.08) 68%);
+}
+@media (max-width: 900px) {
+  .hero { background-position: center 34%; }
+}
