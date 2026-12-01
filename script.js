@@ -186,38 +186,14 @@
     try {
       const form = new FormData(rdvForm);
       const payload = Object.fromEntries(form.entries());
-      if (!window.photographySupabase) throw new Error("Le service de réservation n'est pas configuré.");
-      const { error: bookingError } = await window.photographySupabase.from("booking_requests").insert({
-        full_name: payload.nom,
-        email: payload.email,
-        phone: payload.telephone || null,
-        session_type: payload.type,
-        preferred_date: payload.date,
-        preferred_time: payload.heure || null,
-        message: payload.message || null,
-        status: "pending"
-      });
-      if (bookingError) throw new Error("Votre demande n'a pas pu être enregistrée. Réessayez dans quelques instants.");
-      const response = await fetch("/api/contact", {
+      const response = await fetch("/api/booking", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...payload,
-          sujet: "Demande de rendez-vous photo",
-          message: [
-            "Nouvelle demande de rendez-vous",
-            "Type : " + (payload.type || ""),
-            "Date : " + (payload.date || ""),
-            "Heure : " + (payload.heure || "À définir"),
-            "Téléphone : " + (payload.telephone || "Non fourni"),
-            "Détails : " + (payload.message || "Aucun")
-          ].join("\n")
-        })
+        body: JSON.stringify(payload)
       });
       const result = await response.json().catch(() => ({}));
-      const emailNotice = response.ok
-        ? ""
-        : " Votre demande est bien enregistrée, mais l'avis courriel n'a pas pu être envoyé. Le photographe pourra la consulter dans son espace d'administration.";
+      if (!response.ok) throw new Error(result.error || "Votre demande n'a pas pu être enregistrée. Réessayez dans quelques instants.");
+      const emailNotice = result.emailSent ? "" : " Votre demande est enregistrée, mais l'avis courriel n'a pas pu être envoyé.";
       rdvConfirm.textContent = "Merci " + (payload.nom || "") + " ! Votre demande a bien été enregistrée. Le photographe vous contactera pour confirmer la disponibilité." + emailNotice;
       rdvConfirm.setAttribute("role", "status");
       rdvForm.reset();
