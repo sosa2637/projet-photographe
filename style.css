@@ -2354,3 +2354,177 @@ html.light-mode .testimonial-validation { color: #555047; background: rgba(150,1
   .premium-testimonials .testimonial-text { font-size: 1.05rem; }
   .testimonial-validation { margin-top: -18px; }
 }
+
+
+/* Contact & réservation — parcours client premium */
+.contact-editorial {
+  display: grid;
+  grid-template-columns: minmax(260px, .85fr) minmax(0, 1.15fr);
+  gap: clamp(30px, 5vw, 76px);
+  align-items: stretch;
+  max-width: 1260px;
+  margin: 0 auto clamp(70px, 9vw, 110px) !important;
+}
+.contact-editorial > div:first-child {
+  position: relative;
+  min-height: 100%;
+  overflow: hidden;
+  border: 1px solid rgba(200,169,106,.28);
+}
+.contact-editorial > div:first-child::after {
+  content: "DELOR MAXIME · LÉVIS";
+  position: absolute;
+  bottom: 18px;
+  left: 18px;
+  color: #f5ead4;
+  font-size: .62rem;
+  letter-spacing: .2em;
+  text-shadow: 0 1px 8px #000;
+}
+.contact-editorial > div:first-child img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 620px;
+  object-fit: cover;
+  object-position: center;
+  filter: saturate(.82);
+}
+.contact-editorial .contact-panel {
+  padding: clamp(24px, 4vw, 54px);
+  background: linear-gradient(145deg, rgba(255,255,255,.035), rgba(255,255,255,.008));
+  border: 1px solid rgba(200,169,106,.2);
+}
+.contact-panel h2 {
+  max-width: 600px;
+  margin: 8px 0 18px;
+  color: var(--paper, #f4f0e8);
+  font: 500 clamp(2rem, 3.5vw, 3.3rem)/1.12 "Playfair Display", Georgia, serif;
+}
+.contact-panel .contact-intro {
+  max-width: 58ch;
+  margin-bottom: 30px;
+  color: #bdb7ac;
+  line-height: 1.8;
+}
+.premium-form {
+  display: grid;
+  gap: 17px;
+}
+.premium-form label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--gold-light, #e8cf9d);
+  font-size: .7rem;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.premium-form input,
+.premium-form textarea,
+.premium-form select {
+  width: 100%;
+  min-height: 50px;
+  padding: 13px 15px;
+  color: var(--paper, #f4f0e8);
+  background: rgba(255,255,255,.035);
+  border: 1px solid rgba(200,169,106,.24);
+  border-radius: 0;
+  outline: none;
+  transition: border-color .25s ease, background .25s ease, box-shadow .25s ease;
+}
+.premium-form textarea { min-height: 140px; resize: vertical; }
+.premium-form input:focus,
+.premium-form textarea:focus,
+.premium-form select:focus {
+  border-color: rgba(224,197,143,.85);
+  background: rgba(200,169,106,.055);
+  box-shadow: 0 0 0 3px rgba(200,169,106,.1);
+}
+.premium-form input::placeholder,
+.premium-form textarea::placeholder { color: #888278; }
+.premium-form select option { color: #171717; background: #f4f0e8; }
+.contact-panel .contact-submit,
+.booking-panel .submit-btn {
+  min-height: 54px;
+  padding: 15px 22px;
+  color: #17130c;
+  background: var(--gold-light, #e8cf9d);
+  border: 1px solid var(--gold-light, #e8cf9d);
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background .25s ease, transform .25s ease;
+}
+.contact-panel .contact-submit:hover,
+.booking-panel .submit-btn:hover { transform: translateY(-2px); background: #f0dcae; }
+.contact-direct {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 24px;
+  margin-top: 32px;
+  padding-top: 22px;
+  border-top: 1px solid rgba(200,169,106,.2);
+}
+.contact-direct h3 {
+  margin: 0;
+  color: var(--gold-light, #e8cf9d);
+  font-size: .65rem;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+.contact-direct .contact-details-p { margin: 0 0 10px; color: #d1c9bb; }
+.contact-direct a { color: inherit; text-decoration-color: rgba(200,169,106,.5); text-underline-offset: 4px; }
+
+.booking-intro { margin-bottom: clamp(40px, 6vw, 72px); }
+.booking-panel {
+  max-width: 1040px;
+  margin: 0 auto clamp(70px, 9vw, 110px);
+  padding: clamp(24px, 5vw, 58px);
+  background: linear-gradient(145deg, rgba(255,255,255,.035), rgba(255,255,255,.008));
+  border: 1px solid rgba(200,169,106,.24);
+}
+.booking-panel .form-heading { max-width: 680px; margin-bottom: 32px; }
+.booking-panel .form-heading h2 {
+  margin: 8px 0 14px;
+  color: var(--paper, #f4f0e8);
+  font: 500 clamp(2rem, 3.5vw, 3.2rem)/1.12 "Playfair Display", Georgia, serif;
+}
+.booking-lead { color: #bdb7ac; line-height: 1.8; }
+.booking-panel .form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+.booking-panel .form-grid > div { min-width: 0; }
+.booking-panel .form-grid .form-full { grid-column: 1 / -1; }
+.booking-panel .rdv-date-message { display: block; margin-top: 8px; color: #bdb7ac; }
+.booking-panel .submit-btn { margin-top: 28px; }
+.booking-panel .form-note { margin-top: 16px; color: #a9a195; font-size: .8rem; line-height: 1.7; }
+.booking-panel .rdv-confirm-message { margin-top: 18px; }
+html.light-mode .contact-panel h2,
+html.light-mode .booking-panel .form-heading h2 { color: #202020; }
+html.light-mode .contact-panel .contact-intro,
+html.light-mode .booking-lead,
+html.light-mode .booking-panel .form-note { color: #555047; }
+html.light-mode .premium-form input,
+html.light-mode .premium-form textarea,
+html.light-mode .premium-form select { color: #202020; background: rgba(0,0,0,.025); border-color: rgba(0,0,0,.2); }
+html.light-mode .premium-form input::placeholder,
+html.light-mode .premium-form textarea::placeholder { color: #777; }
+html.light-mode .contact-direct .contact-details-p { color: #403b33; }
+@media (max-width: 900px) {
+  .contact-editorial { grid-template-columns: minmax(220px, .8fr) minmax(0, 1.2fr); gap: 24px; }
+  .contact-editorial > div:first-child img { min-height: 560px; }
+}
+@media (max-width: 680px) {
+  .contact-editorial { grid-template-columns: 1fr; }
+  .contact-editorial > div:first-child { max-height: 420px; }
+  .contact-editorial > div:first-child img { min-height: 360px; max-height: 420px; }
+  .contact-editorial .contact-panel { padding: 24px 20px; }
+  .contact-direct { grid-template-columns: 1fr; gap: 8px; }
+  .booking-panel { padding: 24px 20px; }
+  .booking-panel .form-grid { grid-template-columns: 1fr; gap: 17px; }
+  .booking-panel .form-grid .form-full { grid-column: auto; }
+}
