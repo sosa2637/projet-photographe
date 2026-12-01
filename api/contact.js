@@ -14,7 +14,15 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: "Méthode non autorisée." });
   }
 
-  const body = req.body && typeof req.body === "object" ? req.body : {};
+  const origin = req.headers.origin;
+  const host = req.headers.host;
+  try {
+    if (!origin || !host || new URL(origin).host !== host) return res.status(403).json({ error: "Origine de requête non autorisée." });
+  } catch {
+    return res.status(403).json({ error: "Origine de requête non autorisée." });
+  }
+
+  const body = req.body && typeof req.body === "object" && !Array.isArray(req.body) ? req.body : {};
   const website = clean(body.website, 200);
   if (website) return res.status(200).json({ success: true });
 
