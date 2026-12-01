@@ -125,11 +125,11 @@
       if(photoAlbums.some(album=>album.id===selected)) albumSelect.value=selected;
     }
     $("#albumList").innerHTML = photoAlbums.length ? photoAlbums.map(album=>'<div class="simple-row album-row"><div class="album-info">'+(album.cover_image_url?'<img src="'+escapeHtml(album.cover_image_url)+'" alt="" loading="lazy">':'<span class="album-placeholder">DM</span>')+'<div><strong>'+escapeHtml(album.title)+'</strong><small>'+escapeHtml(album.slug)+' · '+(album.is_published?'<span class="published">Publié</span>':'<span class="draft">Brouillon</span>')+'</small><small>'+escapeHtml(album.description||"Aucune description")+'</small></div></div><div class="album-actions"><button class="small-btn" data-album-toggle="'+escapeHtml(album.id)+'" data-published="'+album.is_published+'">'+(album.is_published?"Dépublier":"Publier")+'</button><button class="small-btn danger" data-album-delete="'+escapeHtml(album.id)+'">Supprimer</button></div></div>').join("") : '<p class="empty-state">Aucun album pour le moment. Créez votre première collection.</p>';
-    $("[data-album-toggle]").forEach(button=>button.addEventListener("click",async()=>{
+    $$("[data-album-toggle]").forEach(button=>button.addEventListener("click",async()=>{
       const {error}=await client.from("photo_albums").update({is_published:button.dataset.published!=="true"}).eq("id",button.dataset.albumToggle);
       if(error)setNotice(error.message,true);else{setNotice("Visibilité de l’album mise à jour.");await loadAlbums();}
     }));
-    $("[data-album-delete]").forEach(button=>button.addEventListener("click",async()=>{
+    $$("[data-album-delete]").forEach(button=>button.addEventListener("click",async()=>{
       const {count,error:countError}=await client.from("photos").select("id",{count:"exact",head:true}).eq("album_id",button.dataset.albumDelete);
       if(countError){setNotice(countError.message,true);return;}
       if(count>0){setNotice("Cet album contient "+count+" photographie(s). Retirez-les de l’album avant de le supprimer.",true);return;}
