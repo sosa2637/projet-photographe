@@ -1717,3 +1717,71 @@ html.light-mode .portfolio-count { color:#625d54; }
       linear-gradient(0deg, rgba(5,5,6,.64), transparent 70%);
   }
 }
+
+
+/* Cartes de services — hiérarchie visuelle et cohérence des images */
+.home-service-card {
+  min-height: clamp(340px, 34vw, 470px);
+  padding: clamp(22px, 2.4vw, 34px);
+  border: 1px solid rgba(224,197,143,.14);
+  background-color: #171615;
+}
+.home-service-card::before {
+  inset: 0;
+  background-image:
+    linear-gradient(180deg, rgba(7,7,8,.04) 15%, rgba(7,7,8,.18) 42%, rgba(7,7,8,.92) 100%),
+    var(--card-image);
+  background-position: center;
+  background-size: cover;
+  transform: scale(1.001);
+  transition: transform .8s cubic-bezier(.2,.65,.2,1), filter .6s ease;
+  filter: saturate(.82);
+}
+.home-service-card:hover::before,
+.home-service-card:focus-visible::before {
+  transform: scale(1.055);
+  filter: saturate(1);
+}
+.home-service-card::after {
+  content: "";
+  position: absolute;
+  inset: 14px;
+  border: 1px solid rgba(232,207,157,.28);
+  opacity: 0;
+  transform: scale(.985);
+  transition: opacity .45s ease, transform .45s ease;
+  pointer-events: none;
+}
+.home-service-card:hover::after,
+.home-service-card:focus-visible::after {
+  opacity: 1;
+  transform: scale(1);
+}
+.home-service-card > span,
+.home-service-card h3,
+.home-service-card p {
+  position: relative;
+  z-index: 1;
+}
+.home-service-card > span {
+  font-size: .68rem;
+  letter-spacing: .2em;
+}
+.home-service-card h3 {
+  font-size: clamp(1.8rem, 2.2vw, 2.35rem);
+  line-height: 1.1;
+}
+.home-service-card p {
+  max-width: 28ch;
+  font-size: .84rem;
+}
+.home-service-card:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 4px;
+}
+@media (max-width: 900px) {
+  .home-service-card { min-height: 360px; }
+}
+@media (max-width: 640px) {
+  .home-service-card { min-height: 320px; }
+}
