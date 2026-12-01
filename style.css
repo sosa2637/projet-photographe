@@ -1626,3 +1626,57 @@ html.light-mode .portfolio-count { color:#625d54; }
   .portfolio-filters { gap:6px; }
   .portfolio-filter { padding:9px 12px; font-size:.68rem; }
 }
+
+
+/* =========================================
+   DELOR MAXIME — HERO EDITORIAL PREMIUM
+   Itération 01 — branche de modernisation
+========================================= */
+.hero {
+  justify-content: flex-start;
+  background-position: center 42%;
+  background-size: cover;
+  padding-left: clamp(42px, 7vw, 120px);
+}
+.hero::before {
+  background:
+    linear-gradient(90deg, rgba(5,5,6,.88) 0%, rgba(5,5,6,.65) 42%, rgba(5,5,6,.12) 100%),
+    linear-gradient(0deg, rgba(5,5,6,.55) 0%, transparent 55%);
+}
+.hero-content {
+  position: relative;
+  z-index: 1;
+  width: min(900px, 100%);
+  max-width: 900px;
+}
+.hero h1 {
+  font-size: clamp(4rem, 8.5vw, 8rem);
+  letter-spacing: -.035em;
+  line-height: .94;
+  margin-top: 26px;
+}
+.hero .hero-subtitle {
+  font-size: clamp(1.35rem, 2.3vw, 2rem);
+  line-height: 1.45;
+  margin-top: 32px;
+}
+.hero-actions { margin-top: 38px; gap: 16px; }
+.hero-actions .button { min-height: 54px; padding: 15px 26px; }
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 22px;
+  border: 1px solid rgba(224,197,143,.24);
+  pointer-events: none;
+  z-index: 0;
+}
+@media (max-width: 900px) {
+  .hero { padding-left: 30px; padding-right: 30px; background-position: center; }
+  .hero::after { inset: 12px; }
+}
+@media (max-width: 640px) {
+  .hero { min-height: 92svh; padding: 100px 24px 110px; }
+  .hero h1 { font-size: clamp(3.5rem, 15vw, 5.5rem); }
+  .hero .hero-subtitle { font-size: 1.25rem; }
+  .hero::after { inset: 10px; }
+}
