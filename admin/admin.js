@@ -182,8 +182,8 @@
         setNotice("Format non accepté. Utilisez JPG, PNG, WebP ou AVIF.", true);
         return;
       }
-      if (file.size > 15 * 1024 * 1024) {
-        setNotice("L’image dépasse la limite de 15 Mo.", true);
+      if (file.size > 10 * 1024 * 1024) {
+        setNotice("L’image dépasse la limite de 10 Mo.", true);
         return;
       }
     }
@@ -193,15 +193,32 @@
       let imageUrl = existingUrl;
       let publicId = String(form.get("cloudinary_public_id") || "").trim() || null;
       if (file instanceof File && file.size > 0) {
-        if (!CONFIG.cloudinaryCloudName || !CONFIG.cloudinaryUploadPreset) {
-          throw new Error("Le téléversement Cloudinary n’est pas encore configuré. Ajoutez le nom du cloud et le preset dans admin/config.js, ou utilisez une URL Cloudinary existante.");
+        if (!CONFIG.cloudinaryCloudName) {
+          throw new Error("La configuration Cloudinary est incomplète.");
         }
-        setNotice("Téléversement de l’image vers Cloudinary…");
+        setNotice("Autorisation du téléversement sécurisé…");
+        const { data: sessionData, error: sessionError } = await client.auth.getSession();
+        if (sessionError || !sessionData.session?.access_token) {
+          throw new Error("Votre session administrateur a expiré. Reconnectez-vous.");
+        }
+        const signatureResponse = await fetch("/api/cloudinary-signature", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + sessionData.session.access_token
+          },
+          body: JSON.stringify({})
+        });
+        const signature = await signatureResponse.json().catch(() => ({}));
+        if (!signatureResponse.ok) throw new Error(signature.error || "Impossible d’autoriser le téléversement.");
+        setNotice("Téléversement sécurisé de l’image vers Cloudinary…");
         const uploadData = new FormData();
         uploadData.append("file", file);
-        uploadData.append("upload_preset", CONFIG.cloudinaryUploadPreset);
-        uploadData.append("folder", "delor-maxime/portfolio");
-        const response = await fetch("https://api.cloudinary.com/v1_1/" + encodeURIComponent(CONFIG.cloudinaryCloudName) + "/image/upload", {
+        uploadData.append("api_key", signature.api_key);
+        uploadData.append("timestamp", String(signature.timestamp));
+        uploadData.append("folder", signature.folder);
+        uploadData.append("signature", signature.signature);
+        const response = await fetch("https://api.cloudinary.com/v1_1/" + encodeURIComponent(signature.cloud_name) + "/image/upload", {
           method: "POST",
           body: uploadData
         });
