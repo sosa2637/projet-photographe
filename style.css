@@ -1694,3 +1694,26 @@ html.light-mode .portfolio-count { color:#625d54; }
 @media (max-width: 900px) {
   .hero { background-position: center 34%; }
 }
+
+
+/* Hero — dégager la zone de texte et placer le sujet à droite */
+.hero {
+  background-position: 18% 42%;
+}
+.hero::before {
+  background:
+    linear-gradient(90deg,
+      rgba(5,5,6,.94) 0%,
+      rgba(5,5,6,.82) 32%,
+      rgba(5,5,6,.48) 58%,
+      rgba(5,5,6,.12) 100%),
+    linear-gradient(0deg, rgba(5,5,6,.58), transparent 62%);
+}
+@media (max-width: 900px) {
+  .hero { background-position: 24% 34%; }
+  .hero::before {
+    background:
+      linear-gradient(90deg, rgba(5,5,6,.88), rgba(5,5,6,.42)),
+      linear-gradient(0deg, rgba(5,5,6,.64), transparent 70%);
+  }
+}
