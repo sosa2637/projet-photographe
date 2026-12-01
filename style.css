@@ -1785,3 +1785,90 @@ html.light-mode .portfolio-count { color:#625d54; }
 @media (max-width: 640px) {
   .home-service-card { min-height: 320px; }
 }
+
+
+/* =========================================
+   PORTFOLIO — MOSAÏQUE ÉDITORIALE PREMIUM
+   Remplace les anciennes colonnes CSS
+========================================= */
+.content .gallery {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: clamp(105px, 10.5vw, 150px);
+  grid-auto-flow: dense;
+  gap: clamp(10px, 1.15vw, 16px);
+  width: 100%;
+  max-width: 1380px;
+  margin: 0 auto 64px;
+  columns: initial;
+}
+
+.content .gallery img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  margin: 0;
+  border: 1px solid rgba(224,197,143,.12);
+  border-radius: 2px;
+  object-fit: cover;
+  object-position: center;
+  filter: saturate(.88);
+  transition: transform .65s cubic-bezier(.2,.65,.2,1),
+              filter .45s ease,
+              border-color .45s ease;
+}
+
+/* Rythme visuel : quelques portraits verticaux ponctuent la grille */
+.content .gallery img:nth-child(5n + 1),
+.content .gallery img:nth-child(7n + 4) {
+  grid-row: span 3;
+}
+.content .gallery img:nth-child(5n + 2),
+.content .gallery img:nth-child(5n + 3),
+.content .gallery img:nth-child(5n + 4),
+.content .gallery img:nth-child(5n + 5) {
+  grid-row: span 2;
+}
+
+.content .gallery img:hover {
+  transform: translateY(-3px);
+  filter: saturate(1);
+  border-color: rgba(224,197,143,.48);
+  z-index: 1;
+}
+
+.content .gallery img[hidden] {
+  display: none !important;
+}
+
+@media (max-width: 900px) {
+  .content .gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: clamp(110px, 16vw, 150px);
+    gap: 12px;
+  }
+  .content .gallery img:nth-child(5n + 1),
+  .content .gallery img:nth-child(7n + 4) {
+    grid-row: span 3;
+  }
+}
+
+@media (max-width: 600px) {
+  .content .gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 105px;
+    gap: 9px;
+    margin-bottom: 42px;
+  }
+  .content .gallery img:nth-child(5n + 1),
+  .content .gallery img:nth-child(7n + 4) {
+    grid-row: span 2;
+  }
+  .content .gallery img:nth-child(5n + 2),
+  .content .gallery img:nth-child(5n + 3),
+  .content .gallery img:nth-child(5n + 4),
+  .content .gallery img:nth-child(5n + 5) {
+    grid-row: span 2;
+  }
+}
