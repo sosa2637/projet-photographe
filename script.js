@@ -82,9 +82,9 @@
 
 
   // Filtres de la galerie portfolio.
-  const portfolioFilters = $(".portfolio-filter");
+  const portfolioFilters = $$(".portfolio-filter");
   const portfolioCount = $("#portfolioCount");
-  const portfolioItems = $(".gallery img");
+  const portfolioItems = $$(".gallery img");
   let activePortfolioFilter = "all";
   const visiblePortfolioItems = () => portfolioItems.filter((image) => !image.hidden);
   const updatePortfolioFilter = (filter) => {
@@ -107,7 +107,7 @@
   });
 
   // Galerie: lightbox pilotable au clavier.
-  const galleryImages = $(".gallery img");
+  const galleryImages = $$(".gallery img");
   const currentGalleryImages = () => galleryImages.filter((image) => !image.hidden);
   const lightbox = $("#lightbox");
   const lightboxImg = $("#lightboxImg");
