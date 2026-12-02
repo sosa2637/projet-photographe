@@ -71,6 +71,7 @@ export default async function handler(req, res) {
       return res.status(502).json({ error: "La demande n'a pas pu être enregistrée. Réessayez plus tard." });
     }
     let emailSent = false;
+    let emailErrorCode = null;
     if (process.env.ZOHO_SMTP_USER && process.env.ZOHO_SMTP_PASSWORD) {
       try {
         const transporter = nodemailer.createTransport({
@@ -89,10 +90,11 @@ export default async function handler(req, res) {
         });
         emailSent = true;
       } catch (emailError) {
-        console.error("Zoho SMTP booking notification failed:", emailError?.message || "unknown error", emailError?.code || "no code");
+        emailErrorCode = emailError?.code || "SMTP_ERROR";
+        console.error("Zoho SMTP booking notification failed:", emailError?.message || "unknown error", emailErrorCode);
       }
     }
-    return res.status(200).json({ success: true, emailSent });
+    return res.status(200).json({ success: true, emailSent, emailErrorCode: emailSent ? null : (emailErrorCode || "SMTP_NOT_CONFIGURED") });
   } catch (error) {
     console.error("Booking API failed:", error?.message || "unknown error");
     return res.status(502).json({ error: "Le service de réservation est temporairement indisponible." });
