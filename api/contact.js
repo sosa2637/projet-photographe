@@ -55,12 +55,12 @@ export default async function handler(req, res) {
       text: "Nom : " + nom + "\nCourriel : " + email + "\n\n" + message
     });
     if (result.error) {
-      console.error("Resend rejected the message:", result.error.name || "unknown error");
+      console.error("Resend rejected the message:", result.error.name || "unknown error", result.error.message || "no detail", result.error.statusCode || "no status");
       return res.status(502).json({ error: "Le message n'a pas pu être transmis. Réessayez plus tard." });
     }
     return res.status(200).json({ success: true });
   } catch (error) {
-    console.error("Resend request failed:", error?.message || "unknown error");
+    console.error("Resend request failed:", error?.message || "unknown error", error?.statusCode || "no status");
     return res.status(502).json({ error: "Le message n'a pas pu être transmis. Réessayez plus tard." });
   }
 }
