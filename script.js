@@ -193,7 +193,7 @@
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || "Votre demande n'a pas pu être enregistrée. Réessayez dans quelques instants.");
-      const emailNotice = result.emailSent ? "" : " Votre demande est enregistrée, mais l'avis courriel n'a pas pu être envoyé.";
+      const emailNotice = result.emailSent ? " La notification courriel a également été envoyée." : " Attention : la demande est enregistrée, mais la notification courriel n'a pas été envoyée (code : " + (result.emailErrorCode || "SMTP_UNKNOWN") + ").";
       rdvConfirm.textContent = "Merci " + (payload.nom || "") + " ! Votre demande a bien été enregistrée. Le photographe vous contactera pour confirmer la disponibilité." + emailNotice;
       rdvConfirm.setAttribute("role", "status");
       rdvForm.reset();
@@ -229,7 +229,7 @@
           body: JSON.stringify(payload)
         });
         const result = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(result.error || "L'envoi a échoué.");
+        if (!response.ok) throw new Error((result.error || "L'envoi a échoué.") + (result.emailErrorCode ? " (code : " + result.emailErrorCode + ")" : ""));
         status.textContent = "Merci ! Votre message a bien été envoyé.";
         status.classList.add("success");
         contactForm.reset();
