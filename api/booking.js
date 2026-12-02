@@ -1,4 +1,4 @@
-import { Resend } from "resend";
+import nodemailer from "nodemailer";
 
 const SUPABASE_URL = "https://zshdwwbndpcpnulggypr.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_TSAb_BfMAeVz1xMl5gla2A_HuYiJklq";
@@ -71,20 +71,25 @@ export default async function handler(req, res) {
       return res.status(502).json({ error: "La demande n'a pas pu être enregistrée. Réessayez plus tard." });
     }
     let emailSent = false;
-    if (process.env.RESEND_API_KEY) {
+    if (process.env.ZOHO_SMTP_USER && process.env.ZOHO_SMTP_PASSWORD) {
       try {
-        const resend = new Resend(process.env.RESEND_API_KEY);
-        const result = await resend.emails.send({
-          from: "DM Photographie <contact@leslieewane.ca>", to: [RECIPIENT], replyTo: email,
+        const transporter = nodemailer.createTransport({
+          host: process.env.ZOHO_SMTP_HOST || "smtppro.zoho.com",
+          port: Number(process.env.ZOHO_SMTP_PORT || 465),
+          secure: Number(process.env.ZOHO_SMTP_PORT || 465) === 465,
+          auth: { user: process.env.ZOHO_SMTP_USER, pass: process.env.ZOHO_SMTP_PASSWORD }
+        });
+        await transporter.sendMail({
+          from: "DM Photographie <" + (process.env.ZOHO_FROM_EMAIL || process.env.ZOHO_SMTP_USER) + ">",
+          to: RECIPIENT, replyTo: email,
           subject: "Nouvelle demande de rendez-vous photo",
           text: ["Nouvelle demande de rendez-vous", "Nom : " + fullName, "Courriel : " + email,
             "Téléphone : " + (phone || "Non fourni"), "Type : " + sessionType, "Date : " + preferredDate,
             "Heure : " + (preferredTime || "À définir"), "Détails : " + (message || "Aucun")].join("\n")
         });
-        emailSent = !result.error;
-        if (result.error) console.error("Resend rejected booking notification:", result.error.name || "unknown error", result.error.message || "no detail", result.error.statusCode || "no status");
+        emailSent = true;
       } catch (emailError) {
-        console.error("Booking notification failed:", emailError?.message || "unknown error", emailError?.statusCode || "no status");
+        console.error("Zoho SMTP booking notification failed:", emailError?.message || "unknown error", emailError?.code || "no code");
       }
     }
     return res.status(200).json({ success: true, emailSent });
