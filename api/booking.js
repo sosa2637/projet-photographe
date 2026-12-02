@@ -82,9 +82,9 @@ export default async function handler(req, res) {
             "Heure : " + (preferredTime || "À définir"), "Détails : " + (message || "Aucun")].join("\n")
         });
         emailSent = !result.error;
-        if (result.error) console.error("Resend rejected booking notification:", result.error.name || "unknown error");
+        if (result.error) console.error("Resend rejected booking notification:", result.error.name || "unknown error", result.error.message || "no detail", result.error.statusCode || "no status");
       } catch (emailError) {
-        console.error("Booking notification failed:", emailError?.message || "unknown error");
+        console.error("Booking notification failed:", emailError?.message || "unknown error", emailError?.statusCode || "no status");
       }
     }
     return res.status(200).json({ success: true, emailSent });
