@@ -52,14 +52,23 @@ export default async function handler(req, res) {
       secure: Number(process.env.ZOHO_SMTP_PORT || 465) === 465,
       auth: { user: process.env.ZOHO_SMTP_USER, pass: process.env.ZOHO_SMTP_PASSWORD }
     });
-    await transporter.sendMail({
+    const info = await transporter.sendMail({
       from: "DM Photographie <" + (process.env.ZOHO_FROM_EMAIL || process.env.ZOHO_SMTP_USER) + ">",
       to: RECIPIENT,
       replyTo: email,
       subject: sujet,
       text: "Nom : " + nom + "\nCourriel : " + email + "\n\n" + message
     });
-    return res.status(200).json({ success: true });
+    const smtpAccepted = Array.isArray(info.accepted) && info.accepted.some((address) => String(address).toLowerCase() === RECIPIENT.toLowerCase());
+    console.info("Zoho SMTP contact result:", JSON.stringify({
+      messageId: info.messageId || null,
+      accepted: info.accepted || [],
+      rejected: info.rejected || [],
+      response: info.response || null,
+      senderMatchesAuthenticatedUser: (process.env.ZOHO_FROM_EMAIL || process.env.ZOHO_SMTP_USER).toLowerCase() === process.env.ZOHO_SMTP_USER.toLowerCase()
+    }));
+    if (!smtpAccepted) return res.status(502).json({ error: "Zoho n'a pas accepté le destinataire.", emailErrorCode: "SMTP_RECIPIENT_REJECTED" });
+    return res.status(200).json({ success: true, emailStatus: "smtp_accepted", messageId: info.messageId || null });
   } catch (error) {
     console.error("Zoho SMTP send failed:", error?.message || "unknown error", error?.code || "no code");
     return res.status(502).json({ error: "Le message n'a pas pu être transmis. Réessayez plus tard.", emailErrorCode: error?.code || "SMTP_ERROR" });
