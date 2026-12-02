@@ -1,6 +1,6 @@
 import { Resend } from "resend";
 
-const RECIPIENT = "essongewane@gmail.com";
+const RECIPIENT = "contact@leslieewane.ca";
 const MAX_LENGTH = 5000;
 
 const clean = (value, max) =>
