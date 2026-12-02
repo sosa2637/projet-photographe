@@ -80,7 +80,7 @@ export default async function handler(req, res) {
           secure: Number(process.env.ZOHO_SMTP_PORT || 465) === 465,
           auth: { user: process.env.ZOHO_SMTP_USER, pass: process.env.ZOHO_SMTP_PASSWORD }
         });
-        await transporter.sendMail({
+        const info = await transporter.sendMail({
           from: "DM Photographie <" + (process.env.ZOHO_FROM_EMAIL || process.env.ZOHO_SMTP_USER) + ">",
           to: RECIPIENT, replyTo: email,
           subject: "Nouvelle demande de rendez-vous photo",
@@ -88,7 +88,15 @@ export default async function handler(req, res) {
             "Téléphone : " + (phone || "Non fourni"), "Type : " + sessionType, "Date : " + preferredDate,
             "Heure : " + (preferredTime || "À définir"), "Détails : " + (message || "Aucun")].join("\n")
         });
-        emailSent = true;
+        emailSent = Array.isArray(info.accepted) && info.accepted.some((address) => String(address).toLowerCase() === RECIPIENT.toLowerCase());
+        console.info("Zoho SMTP booking result:", JSON.stringify({
+          messageId: info.messageId || null,
+          accepted: info.accepted || [],
+          rejected: info.rejected || [],
+          response: info.response || null,
+          senderMatchesAuthenticatedUser: (process.env.ZOHO_FROM_EMAIL || process.env.ZOHO_SMTP_USER).toLowerCase() === process.env.ZOHO_SMTP_USER.toLowerCase()
+        }));
+        if (!emailSent) emailErrorCode = "SMTP_RECIPIENT_REJECTED";
       } catch (emailError) {
         emailErrorCode = emailError?.code || "SMTP_ERROR";
         console.error("Zoho SMTP booking notification failed:", emailError?.message || "unknown error", emailErrorCode);
