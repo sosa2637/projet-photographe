@@ -2,7 +2,7 @@ import { Resend } from "resend";
 
 const SUPABASE_URL = "https://zshdwwbndpcpnulggypr.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_TSAb_BfMAeVz1xMl5gla2A_HuYiJklq";
-const RECIPIENT = "essongewane@gmail.com";
+const RECIPIENT = "contact@leslieewane.ca";
 const clean = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
