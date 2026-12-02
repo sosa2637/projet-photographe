@@ -42,7 +42,7 @@ export default async function handler(req, res) {
   }
   if (!process.env.ZOHO_SMTP_USER || !process.env.ZOHO_SMTP_PASSWORD) {
     console.error("Zoho SMTP credentials are not configured.");
-    return res.status(503).json({ error: "Le service de messagerie est temporairement indisponible." });
+    return res.status(503).json({ error: "Le service de messagerie est temporairement indisponible.", emailErrorCode: "SMTP_NOT_CONFIGURED" });
   }
 
   try {
@@ -62,6 +62,6 @@ export default async function handler(req, res) {
     return res.status(200).json({ success: true });
   } catch (error) {
     console.error("Zoho SMTP send failed:", error?.message || "unknown error", error?.code || "no code");
-    return res.status(502).json({ error: "Le message n'a pas pu être transmis. Réessayez plus tard." });
+    return res.status(502).json({ error: "Le message n'a pas pu être transmis. Réessayez plus tard.", emailErrorCode: error?.code || "SMTP_ERROR" });
   }
 }
