@@ -230,7 +230,7 @@
         });
         const result = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error((result.error || "L'envoi a échoué.") + (result.emailErrorCode ? " (code : " + result.emailErrorCode + ")" : ""));
-        status.textContent = "Merci ! Votre message a bien été envoyé.";
+        status.textContent = result.emailStatus === "smtp_accepted" ? "Zoho a accepté l'envoi de votre message. La livraison finale reste à confirmer." : "Votre message a été traité.";
         status.classList.add("success");
         contactForm.reset();
       } catch (error) {
