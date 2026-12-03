@@ -82,10 +82,11 @@
     currentView = view;
     $$(".view").forEach(section => section.classList.toggle("active", section.id === "view-" + view));
     $$(".nav-item").forEach(button => button.classList.toggle("active", button.dataset.view === view));
-    const titles = {overview:"Vue d'ensemble",albums:"Albums photo",photos:"Photographies",bookings:"Réservations",services:"Services",testimonials:"Témoignages"};
+    const titles = {overview:"Vue d'ensemble",albums:"Albums photo",photos:"Photographies","photo-ai":"Assistant IA photo",bookings:"Réservations",services:"Services",testimonials:"Témoignages"};
     $("#viewTitle").textContent = titles[view] || "Administration";
     if (view === "albums") loadAlbums();
     if (view === "photos") { loadAlbums(); loadPhotos(); }
+    if (view === "photo-ai") loadPhotoAssistantLibrary();
     if (view === "bookings") loadBookings();
     if (view === "services") loadServices();
     if (view === "testimonials") loadTestimonials();
@@ -366,6 +367,38 @@
     }catch(error){setNotice(error.message||"Impossible de téléverser les photographies.",true);}
     finally{submitButton.disabled=false;submitButton.textContent="Ajouter à la galerie";}
   });
+
+
+  let photoAiRecords=[],photoAiCurrent=null;
+  async function loadPhotoAssistantLibrary(){
+    const {data,error}=await client.from("photos").select("id,title,category,image_url,alt_text,is_published").order("created_at",{ascending:false});
+    if(error){setNotice(error.message,true);return;}
+    photoAiRecords=data||[];renderPhotoAssistantLibrary();
+    $("#photoAiAvailability").textContent="Service disponible lorsque AI_GATEWAY_API_KEY est configurée dans les variables Preview de Vercel.";
+  }
+  function renderPhotoAssistantLibrary(){
+    const q=($("#photoAiSearch")?.value||"").toLocaleLowerCase("fr").trim();
+    const items=photoAiRecords.filter(p=>[p.title,p.category].join(" ").toLocaleLowerCase("fr").includes(q));
+    $("#photoAiCount").textContent=items.length+" / "+photoAiRecords.length;
+    $("#photoAiLibrary").innerHTML=items.map(p=>'<article class="photo-ai-card"><img src="'+escapeHtml(p.image_url)+'" alt="'+escapeHtml(p.alt_text||p.title||"")+'" loading="lazy"><div><strong>'+escapeHtml(p.title||"Sans titre")+'</strong><small>'+escapeHtml(p.category||"")+' · '+(p.is_published?"Publié":"Brouillon")+'</small><button class="small-btn photo-ai-analyze" data-photo-ai="'+escapeHtml(p.id)+'" type="button">✧ Analyser avec l’IA</button></div></article>').join("")||'<p class="empty-state">Aucune photo trouvée.</p>';
+    $("[data-photo-ai]").forEach(b=>b.addEventListener("click",()=>analyzePhotoWithAI(b.dataset.photoAi,b)));
+  }
+  $("#photoAiSearch")?.addEventListener("input",renderPhotoAssistantLibrary);
+  $("#photoAiModal")?.addEventListener("click",e=>{if(e.target.closest("[data-photo-ai-close]"))$("#photoAiModal").hidden=true;});
+  async function analyzePhotoWithAI(id,button){
+    photoAiCurrent=photoAiRecords.find(p=>p.id===id);if(!photoAiCurrent)return;
+    button.disabled=true;button.textContent="Analyse…";$("#photoAiModal").hidden=false;$("#photoAiResult").textContent="Analyse de la photographie…";
+    try{
+      const {data,error}=await client.auth.getSession();if(error||!data.session?.access_token)throw new Error("Session expirée. Reconnectez-vous.");
+      const response=await fetch("/api/photo-assistant",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+data.session.access_token},body:JSON.stringify({imageUrl:photoAiCurrent.image_url,currentTitle:photoAiCurrent.title||"",category:photoAiCurrent.category||""})});
+      const payload=await response.json().catch(()=>({}));if(!response.ok)throw new Error(payload.error||"Analyse impossible.");
+      const s=payload.suggestions,k=Array.isArray(s.keywords)?s.keywords:[];
+      $("#photoAiResult").innerHTML='<div class="photo-ai-result-grid"><div class="field field-wide"><label for="aiTitle">Titre proposé</label><input id="aiTitle" maxlength="120" value="'+escapeHtml(s.title)+'"></div><div class="field field-wide"><label for="aiAlt">Texte alternatif</label><input id="aiAlt" maxlength="180" value="'+escapeHtml(s.alt_text)+'"></div><div class="field field-wide"><label for="aiDescription">Description</label><textarea id="aiDescription" rows="4">'+escapeHtml(s.description)+'</textarea></div><div class="field field-wide"><label for="aiKeywords">Mots-clés</label><textarea id="aiKeywords" rows="2">'+escapeHtml(k.join(", "))+'</textarea></div></div><p class="field-hint">Le catalogue actuel enregistre le titre et le texte alternatif. La description et les mots-clés peuvent être copiés pour vos légendes.</p><div class="editor-modal-actions"><button type="button" class="small-btn" id="aiCopy">Copier description + mots-clés</button><button type="button" class="primary-btn" id="aiSave">Enregistrer titre + texte alternatif</button></div>';
+      $("#aiSave").addEventListener("click",async()=>{const b=$("#aiSave"),title=$("#aiTitle").value.trim(),alt=$("#aiAlt").value.trim();if(!title||!alt){setNotice("Titre et texte alternatif requis.",true);return;}b.disabled=true;const result=await client.from("photos").update({title,alt_text:alt}).eq("id",photoAiCurrent.id);if(result.error){setNotice(result.error.message,true);b.disabled=false;return;}setNotice("Métadonnées enregistrées. La publication reste inchangée.");$("#photoAiModal").hidden=true;await loadPhotoAssistantLibrary();await loadPhotos();});
+      $("#aiCopy").addEventListener("click",()=>{const t="Description : "+$("#aiDescription").value+"\nMots-clés : "+$("#aiKeywords").value;navigator.clipboard?.writeText(t).then(()=>setNotice("Description et mots-clés copiés."),()=>setNotice("Copie impossible.",true));});
+    }catch(e){$("#photoAiResult").innerHTML='<p class="photo-ai-error">'+escapeHtml(e.message)+'</p>';}
+    finally{button.disabled=false;button.textContent="✧ Analyser avec l’IA";}
+  }
 
   let bookingRecords=[];
   let bookingMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
