@@ -2541,3 +2541,54 @@ html.light-mode .contact-direct .contact-details-p { color: #403b33; }
   .portfolio-toolbar { align-items: flex-start; flex-direction: column; gap: 14px; }
   .portfolio-filters { display: flex; flex-wrap: wrap; gap: 8px; }
 }
+
+
+/* Portfolio — filtres d'albums dynamiques */
+.portfolio-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin: 0 0 28px;
+  padding: 18px 0;
+  border-bottom: 1px solid rgba(200,169,106,.2);
+}
+.portfolio-filters { display: flex; flex-wrap: wrap; gap: 9px; }
+.portfolio-filter {
+  min-height: 39px;
+  padding: 9px 15px;
+  color: #c8c1b5;
+  background: transparent;
+  border: 1px solid rgba(200,169,106,.28);
+  border-radius: 999px;
+  font: 600 .7rem "DM Sans", sans-serif;
+  letter-spacing: .07em;
+  cursor: pointer;
+  transition: color .25s ease, background .25s ease, border-color .25s ease;
+}
+.portfolio-filter:hover,
+.portfolio-filter.is-active {
+  color: #17130c;
+  background: #e8cf9d;
+  border-color: #e8cf9d;
+}
+.portfolio-count {
+  flex: 0 0 auto;
+  color: #a9a195;
+  font-size: .72rem;
+  letter-spacing: .08em;
+}
+#publicPhotoGallery img:focus-visible {
+  outline: 2px solid #e8cf9d;
+  outline-offset: 4px;
+}
+#publicPhotoGallery img.image-unavailable { display: none !important; }
+@media (max-width: 700px) {
+  .portfolio-toolbar { align-items: flex-start; }
+  .portfolio-count { padding-top: 10px; }
+}
+@media (max-width: 520px) {
+  .portfolio-toolbar { flex-direction: column; }
+  .portfolio-filters { gap: 7px; }
+  .portfolio-filter { min-height: 36px; padding: 8px 12px; font-size: .66rem; }
+}
