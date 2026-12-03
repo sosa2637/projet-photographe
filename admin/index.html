@@ -114,6 +114,15 @@
             <div class="field"><label for="photoStatusFilter">Publication</label><select id="photoStatusFilter"><option value="">Tous les statuts</option><option value="true">Publiées</option><option value="false">Brouillons</option></select></div>
             <span class="photo-visible-count" id="photoVisibleCount" aria-live="polite"></span>
           </div>
+          <div class="photo-bulk-toolbar">
+            <label class="check-field"><input type="checkbox" id="photoSelectVisible"> Sélectionner les photos visibles</label>
+            <span id="photoSelectionCount" class="photo-visible-count" aria-live="polite">0 sélectionnée</span>
+            <div class="photo-bulk-actions">
+              <button type="button" class="small-btn" id="photoBulkPublish" disabled>Publier</button>
+              <button type="button" class="small-btn" id="photoBulkUnpublish" disabled>Dépublier</button>
+              <button type="button" class="small-btn danger" id="photoBulkDelete" disabled>Supprimer la sélection</button>
+            </div>
+          </div>
           <div id="photoGrid" class="photo-grid"><p class="empty-state">Chargement…</p></div></div>
       </section>
 
