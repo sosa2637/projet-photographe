@@ -396,9 +396,23 @@
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&$("#bookingDetailModal")&&!$("#bookingDetailModal").hidden)$("#bookingDetailModal").hidden=true;});
 
   async function loadServices() {
-    const {data,error} = await client.from("services").select("*").order("sort_order");
+    const {data,error}=await client.from("services").select("*").order("sort_order");
     if(error){setNotice(error.message,true);return;}
-    $("#serviceList").innerHTML = data.length ? data.map(service=>'<div class="simple-row"><div><strong>'+escapeHtml(service.title)+'</strong><small>'+escapeHtml(service.slug)+' · '+(service.is_published?'Publié':'Brouillon')+'</small></div><button class="small-btn" data-service-toggle="'+service.id+'" data-published="'+service.is_published+'">'+(service.is_published?'Dépublier':'Publier')+'</button></div>').join("") : '<p class="empty-state">Aucun service enregistré.</p>';
+    $("#serviceList").innerHTML=data.length?data.map(service=>'<div class="simple-row"><div><strong>'+escapeHtml(service.title)+'</strong><small>'+escapeHtml(service.slug)+' · '+(service.is_published?'Publié':'Brouillon')+'</small><small>'+escapeHtml(service.description||"")+'</small></div><div class="row-actions"><button class="small-btn" data-service-edit="'+service.id+'">Modifier</button><button class="small-btn" data-service-toggle="'+service.id+'" data-published="'+service.is_published+'">'+(service.is_published?'Dépublier':'Publier')+'</button></div></div>').join(""):'<p class="empty-state">Aucun service enregistré.</p>';
+    $$("[data-service-edit]").forEach(button=>button.addEventListener("click",()=>{
+      const item=data.find(service=>service.id===button.dataset.serviceEdit);if(!item)return;
+      openEditorModal({title:"Modifier le service",initial:item,fields:[
+        {name:"title",label:"Nom du service",required:true},{name:"slug",label:"Identifiant URL",required:true},
+        {name:"description",label:"Description",type:"textarea",wide:true,maxlength:1500},
+        {name:"is_published",label:"Publier ce service",type:"checkbox"}
+      ],onSave:async values=>{
+        const payload={title:values.title.trim(),slug:values.slug.trim().toLowerCase().replace(/[^a-z0-9-]+/g,"-").replace(/^-|-$/g,""),description:values.description.trim(),is_published:values.is_published};
+        if(!payload.title||!payload.slug){setNotice("Le nom et l’identifiant sont obligatoires.",true);return false;}
+        const result=await client.from("services").update(payload).eq("id",item.id);
+        if(result.error){setNotice(result.error.message,true);return false;}
+        setNotice("Service modifié.");await loadServices();await loadOverview();return true;
+      }});
+    }));
     $$("[data-service-toggle]").forEach(button=>button.addEventListener("click",async()=>{
       const {error}=await client.from("services").update({is_published:button.dataset.published!=="true"}).eq("id",button.dataset.serviceToggle);
       if(error)setNotice(error.message,true);else{setNotice("Service mis à jour.");await loadServices();await loadOverview();}
@@ -414,12 +428,27 @@
   async function loadTestimonials() {
     const {data,error}=await client.from("testimonials").select("*").order("sort_order");
     if(error){setNotice(error.message,true);return;}
-    $("#testimonialList").innerHTML=data.length?data.map(item=>'<div class="simple-row"><div><strong>'+escapeHtml(item.client_name)+'</strong><small>'+escapeHtml(item.context||"")+' · '+(item.is_published?"Publié":"Brouillon")+'</small></div><button class="small-btn" data-testimonial-toggle="'+item.id+'" data-published="'+item.is_published+'">'+(item.is_published?"Dépublier":"Publier")+'</button></div>').join(""):'<p class="empty-state">Aucun témoignage enregistré.</p>';
+    $("#testimonialList").innerHTML=data.length?data.map(item=>'<div class="simple-row"><div><strong>'+escapeHtml(item.client_name)+'</strong><small>'+escapeHtml(item.context||"")+' · '+(item.is_published?"Publié":"Brouillon")+'</small><small>'+escapeHtml(item.quote||"")+'</small></div><div class="row-actions"><button class="small-btn" data-testimonial-edit="'+item.id+'">Modifier</button><button class="small-btn" data-testimonial-toggle="'+item.id+'" data-published="'+item.is_published+'">'+(item.is_published?"Dépublier":"Publier")+'</button></div></div>').join(""):'<p class="empty-state">Aucun témoignage enregistré.</p>';
+    $$("[data-testimonial-edit]").forEach(button=>button.addEventListener("click",()=>{
+      const item=data.find(testimonial=>testimonial.id===button.dataset.testimonialEdit);if(!item)return;
+      openEditorModal({title:"Modifier le témoignage",initial:item,fields:[
+        {name:"client_name",label:"Nom du client",required:true},{name:"context",label:"Contexte"},
+        {name:"quote",label:"Témoignage",type:"textarea",wide:true,required:true,maxlength:2000},
+        {name:"is_published",label:"Publier ce témoignage",type:"checkbox"}
+      ],onSave:async values=>{
+        const payload={client_name:values.client_name.trim(),context:values.context.trim(),quote:values.quote.trim(),is_published:values.is_published};
+        if(!payload.client_name||!payload.quote){setNotice("Le nom et le témoignage sont obligatoires.",true);return false;}
+        const result=await client.from("testimonials").update(payload).eq("id",item.id);
+        if(result.error){setNotice(result.error.message,true);return false;}
+        setNotice("Témoignage modifié.");await loadTestimonials();return true;
+      }});
+    }));
     $$("[data-testimonial-toggle]").forEach(button=>button.addEventListener("click",async()=>{
       const {error}=await client.from("testimonials").update({is_published:button.dataset.published!=="true"}).eq("id",button.dataset.testimonialToggle);
       if(error)setNotice(error.message,true);else{setNotice("Témoignage mis à jour.");await loadTestimonials();}
     }));
   }
+
   $("#testimonialForm").addEventListener("submit",async event=>{
     event.preventDefault();const form=new FormData(event.currentTarget);
     const {error}=await client.from("testimonials").insert({client_name:form.get("client_name").trim(),context:form.get("context").trim(),quote:form.get("quote").trim(),is_published:form.get("is_published")==="on"});
