@@ -63,10 +63,17 @@
           <div><p class="eyebrow">BIENVENUE DANS VOTRE ESPACE</p><h2>Votre univers,<br><em>à portée de main.</em></h2><p>Gérez votre portfolio et suivez les demandes de vos clients depuis un seul endroit.</p></div>
           <div class="welcome-seal">DM<span>STUDIO</span></div>
         </div>
-        <div class="stats-grid">
+        <div class="stats-grid stats-grid-expanded">
           <article class="stat-card"><span>Photographies publiées</span><strong id="statPhotos">—</strong><small>Dans votre portfolio</small></article>
+          <article class="stat-card"><span>Demandes reçues</span><strong id="statTotalBookings">—</strong><small>Tous statuts confondus</small></article>
           <article class="stat-card"><span>Demandes en attente</span><strong id="statBookings">—</strong><small>À traiter</small></article>
+          <article class="stat-card"><span>Réservations confirmées</span><strong id="statConfirmed">—</strong><small>Prestations planifiées</small></article>
           <article class="stat-card"><span>Services actifs</span><strong id="statServices">—</strong><small>Visibles sur le site</small></article>
+          <article class="stat-card"><span>Albums publiés</span><strong id="statAlbums">—</strong><small>Collections visibles</small></article>
+        </div>
+        <div class="dashboard-grid">
+          <section class="panel"><div class="panel-heading"><div><p class="eyebrow">TENDANCE</p><h2>Demandes sur 6 mois</h2></div></div><div id="bookingTrend" class="booking-trend"><p class="empty-state">Chargement…</p></div></section>
+          <section class="panel"><div class="panel-heading"><div><p class="eyebrow">RÉPARTITION</p><h2>Statut des demandes</h2></div></div><div id="bookingStatusSummary" class="booking-status-summary"><p class="empty-state">Chargement…</p></div></section>
         </div>
         <div class="panel"><div class="panel-heading"><div><p class="eyebrow">ACTIVITÉ RÉCENTE</p><h2>Dernières demandes</h2></div><button class="text-btn" data-go="bookings">Voir toutes les demandes ↗</button></div><div id="recentBookings" class="empty-state">Chargement…</div></div>
       </section>
