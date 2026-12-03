@@ -299,89 +299,72 @@
     photoFileInput.addEventListener("change",()=>{if(previewUrl)URL.revokeObjectURL(previewUrl);const file=photoFileInput.files?.[0];if(!file){previewImage.hidden=true;preview.querySelector("span").textContent="Aperçu de la photographie";return;}previewUrl=URL.createObjectURL(file);previewImage.src=previewUrl;previewImage.hidden=false;preview.querySelector("span").textContent=file.name;});
   }
 
-  $("#photoForm").addEventListener("submit", async event => {
+
+  function titleFromFileName(fileName){
+    const base=fileName.replace(/\\.[^.]+$/,"").replace(/[_-]+/g," ").replace(/\\s+/g," ").trim();
+    return base.replace(/(^|\\s)\\p{L}/gu,letter=>letter.toLocaleUpperCase("fr")).slice(0,120)||"Nouvelle photographie";
+  }
+  function setPhotoUploadProgress(done,total,fileName,percent){
+    const wrap=$("#photoUploadProgress");if(!wrap)return;
+    wrap.hidden=false;$("#photoUploadLabel").textContent="Téléversement en cours";
+    $("#photoUploadPercent").textContent=Math.round(percent)+" %";
+    $("#photoUploadProgressBar").style.width=Math.max(0,Math.min(100,percent))+"%";
+    $("#photoUploadDetail").textContent=(done+1)+" / "+total+" — "+fileName;
+  }
+  async function uploadPhotoFile(file,token,onProgress){
+    const signatureResponse=await fetch("/api/cloudinary-signature",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({})});
+    const signature=await signatureResponse.json().catch(()=>({}));
+    if(!signatureResponse.ok)throw new Error(signature.error||"Impossible d’autoriser le téléversement.");
+    const data=new FormData();data.append("file",file);data.append("api_key",signature.api_key);data.append("timestamp",String(signature.timestamp));data.append("folder",signature.folder);data.append("signature",signature.signature);
+    return await new Promise((resolve,reject)=>{
+      const xhr=new XMLHttpRequest();xhr.open("POST","https://api.cloudinary.com/v1_1/"+encodeURIComponent(signature.cloud_name)+"/image/upload");
+      xhr.upload.onprogress=event=>{if(event.lengthComputable)onProgress(event.loaded/event.total*100);};
+      xhr.onload=()=>{let result={};try{result=JSON.parse(xhr.responseText||"{}");}catch{}if(xhr.status>=200&&xhr.status<300)resolve(result);else reject(new Error(result.error?.message||"Le téléversement Cloudinary a échoué."));};
+      xhr.onerror=()=>reject(new Error("Erreur réseau pendant le téléversement."));
+      xhr.send(data);
+    });
+  }
+  $("#photoForm").addEventListener("submit",async event=>{
     event.preventDefault();
-    const formElement = event.currentTarget;
-    const form = new FormData(formElement);
-    const file = form.get("image_file");
-    const existingUrl = String(form.get("image_url") || "").trim();
-    const title = String(form.get("title") || "").trim();
-    const submitButton = formElement.querySelector('button[type="submit"]');
-    if (!(file instanceof File && file.size > 0) && !existingUrl) {
-      setNotice("Choisissez une image ou fournissez une URL Cloudinary.", true);
-      return;
-    }
-    if (file instanceof File && file.size > 0) {
-      if (!["image/jpeg","image/png","image/webp","image/avif"].includes(file.type)) {
-        setNotice("Format non accepté. Utilisez JPG, PNG, WebP ou AVIF.", true);
-        return;
+    const formElement=event.currentTarget,form=new FormData(formElement);
+    const files=Array.from($("#photoFile").files||[]),existingUrl=String(form.get("image_url")||"").trim();
+    const titleOverride=String(form.get("title")||"").trim(),altOverride=String(form.get("alt_text")||"").trim();
+    const submitButton=formElement.querySelector('button[type="submit"]');
+    if(!files.length&&!existingUrl){setNotice("Choisissez au moins une image ou fournissez une URL Cloudinary.",true);return;}
+    if(files.some(file=>!["image/jpeg","image/png","image/webp","image/avif"].includes(file.type))){setNotice("Un fichier utilise un format non accepté. Utilisez JPG, PNG, WebP ou AVIF.",true);return;}
+    if(files.some(file=>file.size>10*1024*1024)){setNotice("Un fichier dépasse la limite de 10 Mo.",true);return;}
+    if(existingUrl&&files.length){setNotice("Utilisez soit le téléversement de fichiers, soit une URL Cloudinary, pas les deux à la fois.",true);return;}
+    submitButton.disabled=true;submitButton.textContent="Téléversement…";
+    const progress=$("#photoUploadProgress");if(progress)progress.hidden=false;
+    let success=0,errors=[];
+    try{
+      const {data:sessionData,error:sessionError}=await client.auth.getSession();
+      if(sessionError||!sessionData.session?.access_token)throw new Error("Votre session administrateur a expiré. Reconnectez-vous.");
+      const token=sessionData.session.access_token;
+      const items=files.length?files:[null],total=items.length;
+      for(let index=0;index<items.length;index++){
+        const file=items[index];
+        try{
+          let imageUrl=existingUrl,publicId=String(form.get("cloudinary_public_id")||"").trim()||null;
+          const generatedTitle=file?titleFromFileName(file.name):(titleOverride||"Photographie");
+          if(file){
+            if(!CONFIG.cloudinaryCloudName)throw new Error("La configuration Cloudinary est incomplète.");
+            const uploaded=await uploadPhotoFile(file,token,percent=>setPhotoUploadProgress(index,total,file.name,(index/total*100)+(percent/total)));
+            imageUrl=uploaded.secure_url;publicId=uploaded.public_id;
+          }
+          const title=titleOverride&&total===1?titleOverride:generatedTitle;
+          const payload={title,album_id:String(form.get("album_id")||"").trim()||null,category:form.get("category"),image_url:imageUrl,alt_text:altOverride&&total===1?altOverride:(titleOverride&&total===1?titleOverride:"Photographie : "+title),cloudinary_public_id:publicId,is_published:form.get("is_published")==="on"};
+          const {error}=await client.from("photos").insert(payload);if(error)throw error;
+          success++;
+          setPhotoUploadProgress(index+1,total,file?.name||"URL Cloudinary",((index+1)/total)*100);
+        }catch(error){errors.push((file?.name||"URL Cloudinary")+": "+(error.message||"échec"));}
       }
-      if (file.size > 10 * 1024 * 1024) {
-        setNotice("L’image dépasse la limite de 10 Mo.", true);
-        return;
-      }
-    }
-    submitButton.disabled = true;
-    submitButton.textContent = "Enregistrement…";
-    try {
-      let imageUrl = existingUrl;
-      let publicId = String(form.get("cloudinary_public_id") || "").trim() || null;
-      if (file instanceof File && file.size > 0) {
-        if (!CONFIG.cloudinaryCloudName) {
-          throw new Error("La configuration Cloudinary est incomplète.");
-        }
-        setNotice("Autorisation du téléversement sécurisé…");
-        const { data: sessionData, error: sessionError } = await client.auth.getSession();
-        if (sessionError || !sessionData.session?.access_token) {
-          throw new Error("Votre session administrateur a expiré. Reconnectez-vous.");
-        }
-        const signatureResponse = await fetch("/api/cloudinary-signature", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Authorization": "Bearer " + sessionData.session.access_token
-          },
-          body: JSON.stringify({})
-        });
-        const signature = await signatureResponse.json().catch(() => ({}));
-        if (!signatureResponse.ok) throw new Error(signature.error || "Impossible d’autoriser le téléversement.");
-        setNotice("Téléversement sécurisé de l’image vers Cloudinary…");
-        const uploadData = new FormData();
-        uploadData.append("file", file);
-        uploadData.append("api_key", signature.api_key);
-        uploadData.append("timestamp", String(signature.timestamp));
-        uploadData.append("folder", signature.folder);
-        uploadData.append("signature", signature.signature);
-        const response = await fetch("https://api.cloudinary.com/v1_1/" + encodeURIComponent(signature.cloud_name) + "/image/upload", {
-          method: "POST",
-          body: uploadData
-        });
-        const uploaded = await response.json();
-        if (!response.ok) throw new Error(uploaded.error?.message || "Le téléversement Cloudinary a échoué.");
-        imageUrl = uploaded.secure_url;
-        publicId = uploaded.public_id;
-      }
-      const payload = {
-        title,
-        album_id:String(form.get("album_id")||"").trim()||null,
-        category:form.get("category"),
-        image_url:imageUrl,
-        alt_text:String(form.get("alt_text") || "").trim() || title,
-        cloudinary_public_id:publicId,
-        is_published:form.get("is_published")==="on"
-      };
-      const {error} = await client.from("photos").insert(payload);
-      if(error) throw error;
-      formElement.reset();
-      setNotice("Photographie ajoutée à la bibliothèque.");
-      await loadPhotos();
-      await loadOverview();
-    } catch (error) {
-      setNotice(error.message || "Impossible d’ajouter cette photographie.", true);
-    } finally {
-      submitButton.disabled = false;
-      submitButton.textContent = "Ajouter à la galerie";
-    }
+      if(success){formElement.reset();await loadPhotos();await loadOverview();}
+      if(errors.length)setNotice(success+" photo(s) ajoutée(s). Échecs : "+errors.join(" | "),true);
+      else setNotice(success+" photo(s) ajoutée(s) à la bibliothèque.");
+      if(progress){$("#photoUploadLabel").textContent=errors.length?"Téléversement terminé avec des erreurs":"Téléversement terminé";$("#photoUploadPercent").textContent=success+"/"+total;$("#photoUploadProgressBar").style.width="100%";}
+    }catch(error){setNotice(error.message||"Impossible de téléverser les photographies.",true);}
+    finally{submitButton.disabled=false;submitButton.textContent="Ajouter à la galerie";}
   });
 
   let bookingRecords=[];
