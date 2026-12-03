@@ -155,7 +155,7 @@
         {name:"description",label:"Description",type:"textarea",wide:true,maxlength:500},
         {name:"cover_image_url",label:"URL de couverture",type:"url",wide:true}
       ],onSave:async values=>{
-        const slug=values.slug.trim().toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+        const slug=values.slug.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
         if(!values.title.trim()||!slug){setNotice("Le nom et l’identifiant de l’album sont obligatoires.",true);return false;}
         const {error}=await client.from("photo_albums").update({title:values.title.trim(),slug,description:values.description.trim()||null,cover_image_url:values.cover_image_url.trim()||null}).eq("id",album.id);
         if(error){setNotice(error.message,true);return false;}setNotice("Album modifié.");await loadAlbums();return true;
