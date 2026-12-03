@@ -219,9 +219,11 @@
     const {data,error} = await client.from("photos").select("*").order("sort_order").order("created_at",{ascending:false});
     if (error) { setNotice(error.message,true); return; }
     $("#photoCount").textContent = data.length;
-    $("#photoGrid").innerHTML = data.length ? data.map(photo => '<article class="photo-card" data-id="'+photo.id+'" data-search="'+escapeHtml((photo.title||"")+" "+(photo.category||""))+'" data-category="'+escapeHtml(photo.category||"")+'" data-published="'+String(!!photo.is_published)+'" draggable="true"><img src="'+escapeHtml(photo.image_url)+'" alt="'+escapeHtml(photo.alt_text || photo.title || "")+'" loading="lazy"><div class="photo-card-body"><h3>'+escapeHtml(photo.title || "Sans titre")+'</h3><span class="photo-meta">'+escapeHtml(photo.category)+' · <span class="'+(photo.is_published?"published":"draft")+'">'+(photo.is_published?"Publié":"Brouillon")+'</span></span><div class="photo-actions"><button class="small-btn" data-photo-edit='"+photo.id+"'>Modifier</button><button class="small-btn" data-photo-toggle="'+photo.id+'" data-published="'+photo.is_published+'">'+(photo.is_published?"Dépublier":"Publier")+'</button><button class="small-btn danger" data-photo-delete="'+photo.id+'">Supprimer</button></div></div></article>').join("") :
+    $("#photoGrid").innerHTML = data.length ? data.map(photo => '<article class="photo-card" data-id="'+photo.id+'" data-search="'+escapeHtml((photo.title||"")+" "+(photo.category||""))+'" data-category="'+escapeHtml(photo.category||"")+'" data-published="'+String(!!photo.is_published)+'" draggable="true"><img src="'+escapeHtml(photo.image_url)+'" alt="'+escapeHtml(photo.alt_text || photo.title || "")+'" loading="lazy"><div class="photo-card-body"><label class="photo-select-label"><input type="checkbox" class="photo-select" value="'+photo.id+'" aria-label="Sélectionner '+escapeHtml(photo.title||"cette photographie")+'"> Sélectionner</label><h3>'+escapeHtml(photo.title || "Sans titre")+'</h3><span class="photo-meta">'+escapeHtml(photo.category)+' · <span class="'+(photo.is_published?"published":"draft")+'">'+(photo.is_published?"Publié":"Brouillon")+'</span></span><div class="photo-actions"><button class="small-btn" data-photo-edit='"+photo.id+"'>Modifier</button><button class="small-btn" data-photo-toggle="'+photo.id+'" data-published="'+photo.is_published+'">'+(photo.is_published?"Dépublier":"Publier")+'</button><button class="small-btn danger" data-photo-delete="'+photo.id+'">Supprimer</button></div></div></article>').join("") :
       '<p class="empty-state">Aucune photographie enregistrée. Ajoutez votre première image ci-dessus.</p>';
     filterPhotoCards();
+    updatePhotoBulkControls();
+    $(".photo-select").forEach(input=>input.addEventListener("change",updatePhotoBulkControls));
     $("[data-photo-edit]").forEach(button=>button.addEventListener("click",()=>{
       const photo=data.find(item=>item.id===button.dataset.photoEdit);if(!photo)return;
       openEditorModal({title:"Modifier la photographie",initial:{...photo,album_id:photo.album_id||""},fields:[
@@ -262,6 +264,33 @@
     }));
   }
 
+
+  function selectedPhotoIds(){return $$(".photo-select:checked").map(input=>input.value);}
+  function updatePhotoBulkControls(){
+    const selected=selectedPhotoIds(),visible=$$(".photo-card").filter(card=>card.style.display!=="none");
+    const count=$("#photoSelectionCount");if(count)count.textContent=selected.length+" sélectionnée(s)";
+    ["photoBulkPublish","photoBulkUnpublish","photoBulkDelete"].forEach(id=>{const button=$("#"+id);if(button)button.disabled=!selected.length;});
+    const selectAll=$("#photoSelectVisible");if(selectAll){selectAll.checked=visible.length>0&&visible.every(card=>card.querySelector(".photo-select")?.checked);selectAll.indeterminate=visible.some(card=>card.querySelector(".photo-select")?.checked)&&!selectAll.checked;}
+  }
+  $("#photoSelectVisible")?.addEventListener("change",event=>{
+    $$(".photo-card").filter(card=>card.style.display!=="none").forEach(card=>{const checkbox=card.querySelector(".photo-select");if(checkbox)checkbox.checked=event.target.checked;});
+    updatePhotoBulkControls();
+  });
+  async function runPhotoBulkAction(action){
+    const ids=selectedPhotoIds();if(!ids.length)return;
+    const labels={publish:"publier",unpublish:"dépublier",delete:"supprimer"};
+    const prompt=action==="delete"?"Supprimer définitivement "+ids.length+" photographie(s) ? Cette action est irréversible.":(action==="publish"?"Publier ":"Dépublier ")+ids.length+" photographie(s) ?";
+    if(!window.confirm(prompt))return;
+    const updates=action==="publish"?{is_published:true}:action==="unpublish"?{is_published:false}:null;
+    const results=await Promise.all(ids.map(id=>updates?client.from("photos").update(updates).eq("id",id):client.from("photos").delete().eq("id",id)));
+    const failed=results.find(result=>result.error);
+    if(failed){setNotice("Certaines opérations ont échoué : "+failed.error.message,true);await loadPhotos();return;}
+    setNotice(ids.length+" photographie(s) "+(action==="delete"?"supprimée(s)":action==="publish"?"publiée(s)":"dépubliée(s)")+".");
+    await loadPhotos();await loadOverview();
+  }
+  $("#photoBulkPublish")?.addEventListener("click",()=>runPhotoBulkAction("publish"));
+  $("#photoBulkUnpublish")?.addEventListener("click",()=>runPhotoBulkAction("unpublish"));
+  $("#photoBulkDelete")?.addEventListener("click",()=>runPhotoBulkAction("delete"));
   const photoFileInput=$("#photoFile");
   if(photoFileInput){
     const preview=document.createElement("div");preview.className="upload-preview";
