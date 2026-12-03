@@ -15,3 +15,13 @@
 .field-hint{display:block;margin-top:8px;color:var(--muted);font-size:10px;line-height:1.6}.editor-grid input[type="file"]{padding:11px;border:1px dashed rgba(200,169,106,.4);background:#101012;color:var(--muted)}.editor-grid .primary-btn:disabled{opacity:.55;cursor:wait}
 
 .album-info{display:flex;align-items:center;gap:14px;min-width:0}.album-info img,.album-placeholder{width:64px;height:64px;flex:none;object-fit:cover;background:#24211b;border:1px solid var(--line)}.album-placeholder{display:grid;place-items:center;color:var(--gold2);font:20px "Playfair Display",serif}.album-info small{max-width:520px;overflow-wrap:anywhere}.album-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+
+/* Bibliothèque photo : aperçu et glisser-déposer */
+.photo-card[draggable="true"]{cursor:grab;transition:transform .18s ease,border-color .18s ease,opacity .18s ease}
+.photo-card[draggable="true"]:active{cursor:grabbing}
+.photo-card.is-dragging{opacity:.38;transform:scale(.97)}
+.photo-card.drop-target{border-color:var(--gold2);box-shadow:0 0 0 1px var(--gold2)}
+.photo-card[draggable="true"] .photo-card-body:after{content:"↕ Déplacer pour réorganiser";display:block;margin-top:10px;color:var(--gold);font-size:9px;letter-spacing:.06em}
+.upload-preview{display:flex;align-items:center;gap:12px;margin-top:12px;color:var(--muted);font-size:11px}
+.upload-preview img{width:104px;height:78px;object-fit:cover;border:1px solid rgba(200,169,106,.4);background:#101012}
