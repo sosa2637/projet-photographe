@@ -30,28 +30,59 @@
 
   async function loadPortfolio() {
     const gallery = document.querySelector("#publicPhotoGallery");
+    const filtersHost = document.querySelector("#portfolioFilters");
+    const count = document.querySelector("#portfolioCount");
     if (!gallery || !client) {
       if (gallery) message(gallery, "La galerie est momentanément indisponible. Veuillez réessayer plus tard.", true);
       return;
     }
-    const { data, error } = await client.from("photos")
-      .select("id,title,category,image_url,alt_text,album_id,sort_order,created_at")
-      .eq("is_published", true).order("sort_order", { ascending: true })
-      .order("created_at", { ascending: false });
-    if (error) { message(gallery, "Impossible de charger la galerie pour le moment.", true); return; }
+
+    const [{ data: albums, error: albumsError }, { data, error }] = await Promise.all([
+      client.from("photo_albums").select("id,title,slug,sort_order").eq("is_published", true).order("sort_order", { ascending: true }),
+      client.from("photos").select("id,title,category,image_url,alt_text,album_id,sort_order,created_at")
+        .eq("is_published", true).order("sort_order", { ascending: true }).order("created_at", { ascending: false })
+    ]);
+    if (error || albumsError) {
+      message(gallery, "Impossible de charger la galerie pour le moment. Veuillez réessayer plus tard.", true);
+      if (count) count.textContent = "Galerie indisponible";
+      return;
+    }
+
     const photos = (data || []).filter(photo => photo.image_url);
-    const count = document.querySelector("#portfolioCount");
+    const albumById = new Map((albums || []).map(album => [album.id, album]));
     if (count) count.textContent = photos.length + (photos.length > 1 ? " photographies" : " photographie");
-    if (!photos.length) { message(gallery, "La galerie se prépare. Les prochaines photographies seront bientôt disponibles."); return; }
+    if (!photos.length) {
+      message(gallery, "La galerie est en préparation. Les photographies apparaîtront ici dès leur publication dans l’espace d’administration.");
+      if (filtersHost) filtersHost.replaceChildren();
+      return;
+    }
 
     gallery.replaceChildren();
+    const usedAlbums = new Set(photos.map(photo => photo.album_id).filter(Boolean));
+    const visibleAlbums = (albums || []).filter(album => usedAlbums.has(album.id));
+    const filters = [];
+    if (filtersHost) {
+      filtersHost.replaceChildren();
+      const addFilter = (label, value, active = false) => {
+        const button = text("button", "portfolio-filter" + (active ? " is-active" : ""), label);
+        button.type = "button";
+        button.dataset.albumFilter = value;
+        button.setAttribute("aria-pressed", String(active));
+        filtersHost.append(button);
+        filters.push(button);
+      };
+      addFilter("Tout voir", "all", true);
+      visibleAlbums.forEach(album => addFilter(album.title, album.id));
+    }
+
     photos.forEach(photo => {
       const image = document.createElement("img");
       image.src = photo.image_url;
       image.alt = photo.alt_text || photo.title || "Photographie de Delor Maxime";
+      image.title = photo.title || albumById.get(photo.album_id)?.title || "Delor Maxime Photographe";
       image.loading = "lazy";
       image.decoding = "async";
-      image.dataset.category = photo.category || "other";
+      image.dataset.albumId = photo.album_id || "";
       image.dataset.photoId = photo.id;
       image.tabIndex = 0;
       image.setAttribute("role", "button");
@@ -60,22 +91,21 @@
       gallery.append(image);
     });
 
-    const filters = [...document.querySelectorAll(".portfolio-filter")];
-    let activeFilter = "all";
+    let activeAlbum = "all";
     const visibleImages = () => [...gallery.querySelectorAll("img")].filter(image => !image.hidden && image.getAttribute("src"));
     const updateCount = () => {
       const visible = visibleImages().length;
       if (count) count.textContent = visible + (visible > 1 ? " photographies" : " photographie");
     };
     filters.forEach(button => button.addEventListener("click", () => {
-      activeFilter = button.dataset.filter || "all";
+      activeAlbum = button.dataset.albumFilter || "all";
       filters.forEach(item => {
         const active = item === button;
         item.classList.toggle("is-active", active);
         item.setAttribute("aria-pressed", String(active));
       });
       [...gallery.querySelectorAll("img")].forEach(image => {
-        image.hidden = activeFilter !== "all" && image.dataset.category !== activeFilter;
+        image.hidden = activeAlbum !== "all" && image.dataset.albumId !== activeAlbum;
       });
       updateCount();
     }));
@@ -112,7 +142,8 @@
     });
     gallery.addEventListener("keydown", event => {
       if ((event.key === "Enter" || event.key === " ") && event.target.matches("img")) {
-        event.preventDefault(); open(event.target);
+        event.preventDefault();
+        open(event.target);
       }
     });
     document.querySelector("#lightboxClose")?.addEventListener("click", close);
