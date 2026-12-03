@@ -35,30 +35,22 @@
     </header>
     
     <div class="portfolio-toolbar reveal">
-      <div class="portfolio-filters" role="group" aria-label="Filtrer les photographies">
+      <div class="portfolio-filters" id="portfolioFilters" role="group" aria-label="Filtrer les photographies">
         <button class="portfolio-filter is-active" type="button" data-filter="all" aria-pressed="true">Tout voir</button>
         <button class="portfolio-filter" type="button" data-filter="portrait" aria-pressed="false">Portraits</button>
         <button class="portfolio-filter" type="button" data-filter="art" aria-pressed="false">Artistique</button>
         <button class="portfolio-filter" type="button" data-filter="other" aria-pressed="false">Autres séries</button>
       </div>
-      <p class="portfolio-count" id="portfolioCount" aria-live="polite">15 photographies</p>
+      <p class="portfolio-count" id="portfolioCount" aria-live="polite">Chargement de la galerie…</p>
     </div>
-    <div class="gallery reveal" aria-label="Galerie de photographies">
-      <img data-category="portrait" src="image/P1.jpg" alt="Portrait photographique" loading="lazy" decoding="async">
-      <img data-category="portrait" src="image/P2.jpg" alt="Portrait en lumière naturelle" loading="lazy" decoding="async">
-      <img data-category="portrait" src="image/P3.jpg" alt="Photographie de couple" loading="lazy" decoding="async">
-      <img data-category="portrait" src="image/P4.jpg" alt="Portrait artistique" loading="lazy" decoding="async">
-      <img data-category="portrait" src="image/P5.jpg" alt="Séance de portrait" loading="lazy" decoding="async">
-      <img data-category="portrait" src="image/P6.jpg" alt="Portrait en extérieur" loading="lazy" decoding="async">
-      <img data-category="art" src="image/A1.jpg" alt="Photographie artistique" loading="lazy" decoding="async">
-      <img data-category="art" src="image/A2.jpg" alt="Composition photographique" loading="lazy" decoding="async">
-      <img data-category="other" src="image/DK.jpg" alt="Photographie de reportage" loading="lazy" decoding="async">
-      <img data-category="other" src="image/31.jpg" alt="Instant de vie photographié" loading="lazy" decoding="async">
-      <img data-category="other" src="image/32.jpg" alt="Photographie d'événement" loading="lazy" decoding="async">
-      <img data-category="other" src="image/33.jpg" alt="Photographie artistique" loading="lazy" decoding="async">
-      <img data-category="other" src="image/34.jpg" alt="Portrait et ambiance" loading="lazy" decoding="async">
-      <img data-category="other" src="image/30.jpg" alt="Photographie de reportage" loading="lazy" decoding="async">
-      <img data-category="other" src="image/02.jpg" alt="Photographie de séance" loading="lazy" decoding="async">
+    <div class="gallery reveal" id="publicPhotoGallery" aria-label="Galerie de photographies" aria-live="polite">
+      <p class="public-data-message">Les photographies se chargent…</p>
+    </div>
+    <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Aperçu de la photographie" aria-hidden="true">
+      <button class="lightbox-close" id="lightboxClose" type="button" aria-label="Fermer">&times;</button>
+      <button class="lightbox-prev" id="prevImg" type="button" aria-label="Photo précédente">&#10094;</button>
+      <img id="lightboxImg" alt="">
+      <button class="lightbox-next" id="nextImg" type="button" aria-label="Photo suivante">&#10095;</button>
     </div>
   </main>
   <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Aperçu de la photographie" aria-hidden="true">
@@ -67,6 +59,9 @@
     <img id="lightboxImg" alt="">
     <button class="lightbox-next" id="nextImg" type="button" aria-label="Photo suivante">&#10095;</button>
   </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="admin/config.js"></script>
   <script src="script.js" defer></script>
+  <script src="public-data.js" defer></script>
 </body>
 </html>
