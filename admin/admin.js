@@ -96,19 +96,33 @@
     await loadOverview();
   }
 
-  async function loadOverview() {
-    const [photos, bookings, services] = await Promise.all([
+  function renderDashboardCharts(bookings){
+    const now=new Date(),months=[];
+    for(let i=5;i>=0;i--){const date=new Date(now.getFullYear(),now.getMonth()-i,1);months.push({year:date.getFullYear(),month:date.getMonth(),label:date.toLocaleDateString("fr-CA",{month:"short"}),count:0});}
+    bookings.forEach(item=>{if(!item.created_at)return;const date=new Date(item.created_at);const slot=months.find(m=>m.year===date.getFullYear()&&m.month===date.getMonth());if(slot)slot.count++;});
+    const max=Math.max(1,...months.map(m=>m.count));
+    $("#bookingTrend").innerHTML='<div class="trend-bars">'+months.map(m=>'<div class="trend-column"><strong>'+m.count+'</strong><div class="trend-track"><span style="height:'+Math.max(m.count?8:2,m.count/max*100)+'%"></span></div><small>'+escapeHtml(m.label)+'</small></div>').join("")+'</div><p class="chart-caption">Demandes reçues par mois, selon leur date de création</p>';
+    const counts=Object.keys(statusLabel).map(key=>({key,label:statusLabel[key],count:bookings.filter(item=>item.status===key).length}));
+    const total=bookings.length||1;
+    $("#bookingStatusSummary").innerHTML=counts.map(item=>'<div class="status-summary-row"><div><span>'+escapeHtml(item.label)+'</span><strong>'+item.count+'</strong></div><div class="status-track"><span class="status-fill status-'+item.key+'" style="width:'+(item.count/total*100)+'%"></span></div></div>').join("");
+  }
+  async function loadOverview(){
+    const [photos,bookings,services,albums]=await Promise.all([
       client.from("photos").select("id",{count:"exact",head:true}).eq("is_published",true),
-      client.from("booking_requests").select("id",{count:"exact",head:true}).eq("status","pending"),
-      client.from("services").select("id",{count:"exact",head:true}).eq("is_published",true)
+      client.from("booking_requests").select("id,created_at,status,full_name,email,session_type,preferred_date").order("created_at",{ascending:false}),
+      client.from("services").select("id",{count:"exact",head:true}).eq("is_published",true),
+      client.from("photo_albums").select("id",{count:"exact",head:true}).eq("is_published",true)
     ]);
-    $("#statPhotos").textContent = photos.count ?? "—";
-    $("#statBookings").textContent = bookings.count ?? "—";
-    $("#statServices").textContent = services.count ?? "—";
-    const {data,error} = await client.from("booking_requests").select("full_name,email,session_type,preferred_date,status").order("created_at",{ascending:false}).limit(5);
-    $("#recentBookings").innerHTML = error ? '<p class="empty-state">Impossible de charger les demandes.</p>' :
-      data.length ? data.map(item => '<div class="simple-row"><div><strong>'+escapeHtml(item.full_name)+'</strong><small>'+escapeHtml(item.session_type)+' · '+formatDate(item.preferred_date)+'</small></div><span class="draft">'+escapeHtml(statusLabel[item.status] || item.status)+'</span></div>').join("") :
-      '<p class="empty-state">Aucune demande pour le moment.</p>';
+    $("#statPhotos").textContent=photos.count??"—";
+    const bookingData=bookings.error?[]:(bookings.data||[]);
+    $("#statTotalBookings").textContent=bookings.error?"—":bookingData.length;
+    $("#statBookings").textContent=bookings.error?"—":bookingData.filter(item=>item.status==="pending").length;
+    $("#statConfirmed").textContent=bookings.error?"—":bookingData.filter(item=>item.status==="confirmed").length;
+    $("#statServices").textContent=services.count??"—";
+    $("#statAlbums").textContent=albums.count??"—";
+    if(bookings.error){$("#recentBookings").innerHTML='<p class="empty-state">Impossible de charger les demandes.</p>';$("#bookingTrend").innerHTML='<p class="empty-state">Statistiques indisponibles.</p>';$("#bookingStatusSummary").innerHTML='<p class="empty-state">Statistiques indisponibles.</p>';return;}
+    renderDashboardCharts(bookingData);
+    $("#recentBookings").innerHTML=bookingData.length?bookingData.slice(0,5).map(item=>'<div class="simple-row"><div><strong>'+escapeHtml(item.full_name)+'</strong><small>'+escapeHtml(item.session_type)+' · '+formatDate(item.preferred_date)+'</small></div><span class="draft">'+escapeHtml(statusLabel[item.status]||item.status)+'</span></div>').join(""):'<p class="empty-state">Aucune demande pour le moment.</p>';
   }
 
   let photoAlbums = [];
