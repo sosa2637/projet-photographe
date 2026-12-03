@@ -137,12 +137,22 @@
     if (error) { message(container, "Impossible de charger les services pour le moment.", true); return; }
     if (!data?.length) { message(container, "Les prestations seront présentées ici prochainement."); return; }
     container.replaceChildren();
+    const serviceImages = {
+      portraits: "P1.jpg",
+      mariages: "31.jpg",
+      evenements: "33.jpg",
+      "seances-creatives": "A2.jpg",
+      "photos-corporatives": "P3.jpg",
+      "retouches-professionnelles": "P4.jpg"
+    };
+    const fallbackImages = ["P5.jpg", "P6.jpg", "32.jpg", "34.jpg"];
     data.forEach((service, index) => {
       const article = text("article", "service-card");
       const number = String(index + 1).padStart(2, "0");
       const imageWrap = text("div", "service-card-image");
       const image = document.createElement("img");
-      image.src = "image/" + (["P1.jpg","31.jpg","33.jpg","P3.jpg","A2.jpg","P4.jpg"][index % 6]);
+      const imageFile = serviceImages[service.slug] || fallbackImages[index % fallbackImages.length];
+      image.src = "image/" + imageFile;
       image.alt = service.title + " — photographie par Delor Maxime";
       image.loading = "lazy"; image.decoding = "async";
       safeImage(image);
