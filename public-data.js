@@ -138,7 +138,7 @@
     if (!data?.length) { message(container, "Les prestations seront présentées ici prochainement."); return; }
     container.replaceChildren();
     data.forEach((service, index) => {
-      const article = text("article", "service-card reveal");
+      const article = text("article", "service-card");
       const number = String(index + 1).padStart(2, "0");
       const imageWrap = text("div", "service-card-image");
       const image = document.createElement("img");
@@ -171,7 +171,7 @@
     if (!data?.length) { message(container, "Les témoignages vérifiés seront affichés ici prochainement."); return; }
     container.replaceChildren();
     data.forEach(item => {
-      const article = text("article", "testimonial-card reveal");
+      const article = text("article", "testimonial-card");
       article.append(text("span", "testimonial-quote-mark", "“"));
       const content = text("div", "testimonial-content");
       content.append(text("p", "testimonial-text", item.quote));
