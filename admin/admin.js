@@ -205,10 +205,10 @@
     const {data,error} = await client.from("photos").select("*").order("sort_order").order("created_at",{ascending:false});
     if (error) { setNotice(error.message,true); return; }
     $("#photoCount").textContent = data.length;
-    filterPhotoCards();
     $("#photoGrid").innerHTML = data.length ? data.map(photo => '<article class="photo-card" data-id="'+photo.id+'" data-search="'+escapeHtml((photo.title||"")+" "+(photo.category||""))+'" data-category="'+escapeHtml(photo.category||"")+'" data-published="'+String(!!photo.is_published)+'" draggable="true"><img src="'+escapeHtml(photo.image_url)+'" alt="'+escapeHtml(photo.alt_text || photo.title || "")+'" loading="lazy"><div class="photo-card-body"><h3>'+escapeHtml(photo.title || "Sans titre")+'</h3><span class="photo-meta">'+escapeHtml(photo.category)+' · <span class="'+(photo.is_published?"published":"draft")+'">'+(photo.is_published?"Publié":"Brouillon")+'</span></span><div class="photo-actions"><button class="small-btn" data-photo-edit='"+photo.id+"'>Modifier</button><button class="small-btn" data-photo-toggle="'+photo.id+'" data-published="'+photo.is_published+'">'+(photo.is_published?"Dépublier":"Publier")+'</button><button class="small-btn danger" data-photo-delete="'+photo.id+'">Supprimer</button></div></div></article>').join("") :
       '<p class="empty-state">Aucune photographie enregistrée. Ajoutez votre première image ci-dessus.</p>';
-    $$("[data-photo-edit]").forEach(button=>button.addEventListener("click",()=>{
+    filterPhotoCards();
+    $("[data-photo-edit]").forEach(button=>button.addEventListener("click",()=>{
       const photo=data.find(item=>item.id===button.dataset.photoEdit);if(!photo)return;
       openEditorModal({title:"Modifier la photographie",initial:{...photo,album_id:photo.album_id||""},fields:[
         {name:"title",label:"Titre",required:true,maxlength:120},
