@@ -25,3 +25,20 @@
 .photo-card[draggable="true"] .photo-card-body:after{content:"↕ Déplacer pour réorganiser";display:block;margin-top:10px;color:var(--gold);font-size:9px;letter-spacing:.06em}
 .upload-preview{display:flex;align-items:center;gap:12px;margin-top:12px;color:var(--muted);font-size:11px}
 .upload-preview img{width:104px;height:78px;object-fit:cover;border:1px solid rgba(200,169,106,.4);background:#101012}
+
+
+/* Fenêtres d’édition intégrées */
+.editor-modal{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:22px}
+.editor-modal[hidden]{display:none}
+.editor-modal-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.78);backdrop-filter:blur(7px)}
+.editor-modal-card{position:relative;width:min(100%,680px);max-height:min(88vh,900px);overflow:auto;padding:clamp(22px,4vw,38px);background:#151517;border:1px solid rgba(200,169,106,.35);box-shadow:0 28px 100px rgba(0,0,0,.55);animation:editorModalIn .2s ease-out}
+.editor-modal-card h2{margin:0 42px 26px 0;color:var(--paper);font:500 30px "Playfair Display",serif}
+.editor-modal-close{position:absolute;top:17px;right:18px;width:38px;height:38px;border:1px solid var(--line);background:transparent;color:var(--paper);font-size:24px}
+.editor-modal-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px 20px}
+.editor-modal-form .field input,.editor-modal-form .field select,.editor-modal-form .field textarea{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:2px;background:#101012;color:var(--paper)}
+.editor-modal-form .field textarea{resize:vertical}
+.editor-modal-form .field-wide{grid-column:1/-1}
+.editor-modal-actions{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:8px;padding-top:18px;border-top:1px solid var(--line)}
+.editor-modal-actions .primary-btn:disabled{opacity:.55;cursor:wait}
+@keyframes editorModalIn{from{opacity:0;transform:translateY(10px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:600px){.editor-modal{padding:10px}.editor-modal-card{max-height:94vh;padding:22px 17px}.editor-modal-card h2{font-size:25px}.editor-modal-form{grid-template-columns:1fr}.editor-modal-form .field-wide{grid-column:auto}.editor-modal-actions{justify-content:stretch}.editor-modal-actions>*{flex:1}}
