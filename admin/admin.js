@@ -301,8 +301,8 @@
 
 
   function titleFromFileName(fileName){
-    const base=fileName.replace(/\\.[^.]+$/,"").replace(/[_-]+/g," ").replace(/\\s+/g," ").trim();
-    return base.replace(/(^|\\s)\\p{L}/gu,letter=>letter.toLocaleUpperCase("fr")).slice(0,120)||"Nouvelle photographie";
+    const base=fileName.replace(/\.[^.]+$/,"").replace(/[_-]+/g," ").replace(/\s+/g," ").trim();
+    return base.replace(/(^|\s)\p{L}/gu,letter=>letter.toLocaleUpperCase("fr")).slice(0,120)||"Nouvelle photographie";
   }
   function setPhotoUploadProgress(done,total,fileName,percent){
     const wrap=$("#photoUploadProgress");if(!wrap)return;
