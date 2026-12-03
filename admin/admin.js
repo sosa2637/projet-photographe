@@ -278,7 +278,6 @@
   });
   async function runPhotoBulkAction(action){
     const ids=selectedPhotoIds();if(!ids.length)return;
-    const labels={publish:"publier",unpublish:"dépublier",delete:"supprimer"};
     const prompt=action==="delete"?"Supprimer définitivement "+ids.length+" photographie(s) ? Cette action est irréversible.":(action==="publish"?"Publier ":"Dépublier ")+ids.length+" photographie(s) ?";
     if(!window.confirm(prompt))return;
     const updates=action==="publish"?{is_published:true}:action==="unpublish"?{is_published:false}:null;
