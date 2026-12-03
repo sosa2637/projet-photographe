@@ -129,7 +129,23 @@
       const {error}=await client.from("photo_albums").update({is_published:button.dataset.published!=="true"}).eq("id",button.dataset.albumToggle);
       if(error)setNotice(error.message,true);else{setNotice("Visibilité de l’album mise à jour.");await loadAlbums();}
     }));
-    $$("[data-album-delete]").forEach(button=>button.addEventListener("click",async()=>{
+    $("[data-album-edit]").forEach(button=>button.addEventListener("click",async()=>{
+      const album=photoAlbums.find(item=>item.id===button.dataset.albumEdit);
+      if(!album)return;
+      const title=window.prompt("Nom de l’album :",album.title);
+      if(title===null)return;
+      const slug=window.prompt("Identifiant URL :",album.slug);
+      if(slug===null)return;
+      const description=window.prompt("Description :",album.description||"");
+      if(description===null)return;
+      const cover=window.prompt("URL de couverture (laisser vide pour aucune) :",album.cover_image_url||"");
+      if(cover===null)return;
+      const normalizedSlug=slug.trim().toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+      if(!title.trim()||!normalizedSlug){setNotice("Le nom et l’identifiant de l’album sont obligatoires.",true);return;}
+      const {error}=await client.from("photo_albums").update({title:title.trim(),slug:normalizedSlug,description:description.trim()||null,cover_image_url:cover.trim()||null}).eq("id",album.id);
+      if(error)setNotice(error.message,true);else{setNotice("Album modifié.");await loadAlbums();}
+    }));
+    $("[data-album-delete]").forEach(button=>button.addEventListener("click",async()=>{
       const {count,error:countError}=await client.from("photos").select("id",{count:"exact",head:true}).eq("album_id",button.dataset.albumDelete);
       if(countError){setNotice(countError.message,true);return;}
       if(count>0){setNotice("Cet album contient "+count+" photographie(s). Retirez-les de l’album avant de le supprimer.",true);return;}
@@ -154,7 +170,28 @@
     $("#photoCount").textContent = data.length;
     $("#photoGrid").innerHTML = data.length ? data.map(photo => '<article class="photo-card" data-id="'+photo.id+'"><img src="'+escapeHtml(photo.image_url)+'" alt="'+escapeHtml(photo.alt_text || photo.title || "")+'" loading="lazy"><div class="photo-card-body"><h3>'+escapeHtml(photo.title || "Sans titre")+'</h3><span class="photo-meta">'+escapeHtml(photo.category)+' · <span class="'+(photo.is_published?"published":"draft")+'">'+(photo.is_published?"Publié":"Brouillon")+'</span></span><div class="photo-actions"><button class="small-btn" data-photo-toggle="'+photo.id+'" data-published="'+photo.is_published+'">'+(photo.is_published?"Dépublier":"Publier")+'</button><button class="small-btn danger" data-photo-delete="'+photo.id+'">Supprimer</button></div></div></article>').join("") :
       '<p class="empty-state">Aucune photographie enregistrée. Ajoutez votre première image ci-dessus.</p>';
-    $$("[data-photo-toggle]").forEach(button => button.addEventListener("click", async () => {
+    $("[data-photo-edit]").forEach(button=>button.addEventListener("click",async()=>{
+      const photo=data.find(item=>item.id===button.dataset.photoEdit);
+      if(!photo)return;
+      const title=window.prompt("Titre de la photographie :",photo.title||"");
+      if(title===null)return;
+      const alt=window.prompt("Texte alternatif :",photo.alt_text||"");
+      if(alt===null)return;
+      const category=window.prompt("Catégorie (portrait, art ou other) :",photo.category||"other");
+      if(category===null)return;
+      if(!["portrait","art","other"].includes(category.trim())){setNotice("Catégorie invalide : portrait, art ou other.",true);return;}
+      const album=window.prompt("ID de l’album (laisser vide pour aucun) :",photo.album_id||"");
+      if(album===null)return;
+      const order=window.prompt("Ordre d’affichage (nombre entier) :",String(photo.sort_order??0));
+      if(order===null)return;
+      const sortOrder=Number(order);
+      if(!Number.isInteger(sortOrder)){setNotice("L’ordre doit être un nombre entier.",true);return;}
+      const albumId=album.trim()||null;
+      if(albumId&&!photoAlbums.some(item=>item.id===albumId)){setNotice("Cet identifiant d’album est introuvable. Copiez l’ID exact depuis la liste des albums.",true);return;}
+      const {error}=await client.from("photos").update({title:title.trim(),alt_text:alt.trim()||title.trim(),category:category.trim(),album_id:albumId,sort_order:sortOrder}).eq("id",photo.id);
+      if(error)setNotice(error.message,true);else{setNotice("Photographie modifiée.");await loadPhotos();}
+    }));
+    $("[data-photo-toggle]").forEach(button => button.addEventListener("click", async () => {
       const {error} = await client.from("photos").update({is_published:button.dataset.published!=="true"}).eq("id",button.dataset.photoToggle);
       if(error) setNotice(error.message,true); else {setNotice("Visibilité mise à jour."); await loadPhotos(); await loadOverview();}
     }));
