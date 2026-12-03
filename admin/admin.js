@@ -180,11 +180,33 @@
     if(error)setNotice(error.message,true);else{formElement.reset();setNotice("Album créé.");await loadAlbums();}
   });
 
+
+  function filterPhotoCards() {
+    const query=($("#photoSearch")?.value||"").trim().toLocaleLowerCase("fr");
+    const category=$("#photoCategoryFilter")?.value||"";
+    const status=$("#photoStatusFilter")?.value||"";
+    let visible=0;
+    $(".photo-card").forEach(card=>{
+      const matchesText=(card.dataset.search||"").toLocaleLowerCase("fr").includes(query);
+      const matchesCategory=!category||card.dataset.category===category;
+      const matchesStatus=!status||card.dataset.published===status;
+      const show=matchesText&&matchesCategory&&matchesStatus;
+      card.hidden=!show;if(show)visible++;
+      card.draggable=!query&&!category&&!status;
+    });
+    const count=$("#photoVisibleCount");if(count)count.textContent=visible+" affichée"+(visible>1?"s":"");
+    const grid=$("#photoGrid");if(grid)grid.classList.toggle("is-filtered",!!(query||category||status));
+  }
+  ["photoSearch","photoCategoryFilter","photoStatusFilter"].forEach(id=>{
+    const control=$("#"+id);if(control)control.addEventListener(id==="photoSearch"?"input":"change",filterPhotoCards);
+  });
+
   async function loadPhotos() {
     const {data,error} = await client.from("photos").select("*").order("sort_order").order("created_at",{ascending:false});
     if (error) { setNotice(error.message,true); return; }
     $("#photoCount").textContent = data.length;
-    $("#photoGrid").innerHTML = data.length ? data.map(photo => '<article class="photo-card" data-id="'+photo.id+'" draggable="true"><img src="'+escapeHtml(photo.image_url)+'" alt="'+escapeHtml(photo.alt_text || photo.title || "")+'" loading="lazy"><div class="photo-card-body"><h3>'+escapeHtml(photo.title || "Sans titre")+'</h3><span class="photo-meta">'+escapeHtml(photo.category)+' · <span class="'+(photo.is_published?"published":"draft")+'">'+(photo.is_published?"Publié":"Brouillon")+'</span></span><div class="photo-actions"><button class="small-btn" data-photo-edit='"+photo.id+"'>Modifier</button><button class="small-btn" data-photo-toggle="'+photo.id+'" data-published="'+photo.is_published+'">'+(photo.is_published?"Dépublier":"Publier")+'</button><button class="small-btn danger" data-photo-delete="'+photo.id+'">Supprimer</button></div></div></article>').join("") :
+    filterPhotoCards();
+    $("#photoGrid").innerHTML = data.length ? data.map(photo => '<article class="photo-card" data-id="'+photo.id+'" data-search="'+escapeHtml((photo.title||"")+" "+(photo.category||""))+'" data-category="'+escapeHtml(photo.category||"")+'" data-published="'+String(!!photo.is_published)+'" draggable="true"><img src="'+escapeHtml(photo.image_url)+'" alt="'+escapeHtml(photo.alt_text || photo.title || "")+'" loading="lazy"><div class="photo-card-body"><h3>'+escapeHtml(photo.title || "Sans titre")+'</h3><span class="photo-meta">'+escapeHtml(photo.category)+' · <span class="'+(photo.is_published?"published":"draft")+'">'+(photo.is_published?"Publié":"Brouillon")+'</span></span><div class="photo-actions"><button class="small-btn" data-photo-edit='"+photo.id+"'>Modifier</button><button class="small-btn" data-photo-toggle="'+photo.id+'" data-published="'+photo.is_published+'">'+(photo.is_published?"Dépublier":"Publier")+'</button><button class="small-btn danger" data-photo-delete="'+photo.id+'">Supprimer</button></div></div></article>').join("") :
       '<p class="empty-state">Aucune photographie enregistrée. Ajoutez votre première image ci-dessus.</p>';
     $$("[data-photo-edit]").forEach(button=>button.addEventListener("click",()=>{
       const photo=data.find(item=>item.id===button.dataset.photoEdit);if(!photo)return;
