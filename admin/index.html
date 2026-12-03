@@ -111,7 +111,32 @@
       </section>
 
       <section class="view" id="view-bookings">
-        <div class="panel"><div class="panel-heading"><div><p class="eyebrow">RELATION CLIENT</p><h2>Demandes de réservation</h2></div><span class="count" id="bookingCount">0</span></div><div class="table-wrap"><table><thead><tr><th>Client</th><th>Séance</th><th>Date souhaitée</th><th>Statut</th><th>Action</th></tr></thead><tbody id="bookingRows"><tr><td colspan="5">Chargement…</td></tr></tbody></table></div></div>
+        <div class="booking-toolbar panel">
+          <div class="panel-heading"><div><p class="eyebrow">PLANNING PHOTOGRAPHIQUE</p><h2>Calendrier des réservations</h2></div><span class="count" id="bookingCount">0</span></div>
+          <div class="booking-calendar-controls">
+            <button type="button" class="small-btn" id="bookingPrevMonth" aria-label="Mois précédent">←</button>
+            <strong id="bookingMonthLabel"></strong>
+            <button type="button" class="small-btn" id="bookingNextMonth" aria-label="Mois suivant">→</button>
+            <button type="button" class="text-btn" id="bookingToday">Aujourd’hui</button>
+          </div>
+          <div class="booking-calendar" id="bookingCalendar" aria-label="Calendrier des réservations"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-heading"><div><p class="eyebrow">SUIVI CLIENT</p><h2>Toutes les demandes</h2></div></div>
+          <div class="booking-filters">
+            <div class="field"><label for="bookingSearch">Rechercher un client</label><input id="bookingSearch" type="search" placeholder="Nom, courriel ou séance…"></div>
+            <div class="field"><label for="bookingStatusFilter">Statut</label><select id="bookingStatusFilter"><option value="">Tous les statuts</option><option value="pending">En attente</option><option value="contacted">Contacté</option><option value="confirmed">Confirmé</option><option value="completed">Terminé</option><option value="cancelled">Annulé</option></select></div>
+          </div>
+          <div class="table-wrap"><table><thead><tr><th>Client</th><th>Séance</th><th>Date souhaitée</th><th>Statut</th><th>Détails</th></tr></thead><tbody id="bookingRows"><tr><td colspan="5">Chargement…</td></tr></tbody></table></div>
+        </div>
+        <div class="booking-detail-modal" id="bookingDetailModal" hidden>
+          <div class="booking-detail-backdrop" data-booking-close></div>
+          <section class="booking-detail-card" role="dialog" aria-modal="true" aria-labelledby="bookingDetailTitle">
+            <button type="button" class="editor-modal-close" data-booking-close aria-label="Fermer">×</button>
+            <p class="eyebrow">FICHE CLIENT</p><h2 id="bookingDetailTitle">Demande de réservation</h2>
+            <div id="bookingDetailContent"></div>
+          </section>
+        </div>
       </section>
 
       <section class="view" id="view-services">
