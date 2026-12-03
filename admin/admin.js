@@ -168,7 +168,7 @@
     const {data,error} = await client.from("photos").select("*").order("sort_order").order("created_at",{ascending:false});
     if (error) { setNotice(error.message,true); return; }
     $("#photoCount").textContent = data.length;
-    $("#photoGrid").innerHTML = data.length ? data.map(photo => '<article class="photo-card" data-id="'+photo.id+'"><img src="'+escapeHtml(photo.image_url)+'" alt="'+escapeHtml(photo.alt_text || photo.title || "")+'" loading="lazy"><div class="photo-card-body"><h3>'+escapeHtml(photo.title || "Sans titre")+'</h3><span class="photo-meta">'+escapeHtml(photo.category)+' · <span class="'+(photo.is_published?"published":"draft")+'">'+(photo.is_published?"Publié":"Brouillon")+'</span></span><div class="photo-actions"><button class="small-btn" data-photo-edit='"+photo.id+"'>Modifier</button><button class="small-btn" data-photo-toggle="'+photo.id+'" data-published="'+photo.is_published+'">'+(photo.is_published?"Dépublier":"Publier")+'</button><button class="small-btn danger" data-photo-delete="'+photo.id+'">Supprimer</button></div></div></article>').join("") :
+    $("#photoGrid").innerHTML = data.length ? data.map(photo => '<article class="photo-card" data-id="'+photo.id+'" draggable="true"><img src="'+escapeHtml(photo.image_url)+'" alt="'+escapeHtml(photo.alt_text || photo.title || "")+'" loading="lazy"><div class="photo-card-body"><h3>'+escapeHtml(photo.title || "Sans titre")+'</h3><span class="photo-meta">'+escapeHtml(photo.category)+' · <span class="'+(photo.is_published?"published":"draft")+'">'+(photo.is_published?"Publié":"Brouillon")+'</span></span><div class="photo-actions"><button class="small-btn" data-photo-edit='"+photo.id+"'>Modifier</button><button class="small-btn" data-photo-toggle="'+photo.id+'" data-published="'+photo.is_published+'">'+(photo.is_published?"Dépublier":"Publier")+'</button><button class="small-btn danger" data-photo-delete="'+photo.id+'">Supprimer</button></div></div></article>').join("") :
       '<p class="empty-state">Aucune photographie enregistrée. Ajoutez votre première image ci-dessus.</p>';
     $("[data-photo-edit]").forEach(button=>button.addEventListener("click",async()=>{
       const photo=data.find(item=>item.id===button.dataset.photoEdit);
@@ -195,11 +195,35 @@
       const {error} = await client.from("photos").update({is_published:button.dataset.published!=="true"}).eq("id",button.dataset.photoToggle);
       if(error) setNotice(error.message,true); else {setNotice("Visibilité mise à jour."); await loadPhotos(); await loadOverview();}
     }));
-    $$("[data-photo-delete]").forEach(button => button.addEventListener("click", async () => {
+    let draggedCard = null;
+    $(".photo-card[draggable='true']").forEach(card => {
+      card.addEventListener("dragstart", event => { draggedCard=card; card.classList.add("is-dragging"); event.dataTransfer.effectAllowed="move"; event.dataTransfer.setData("text/plain",card.dataset.id); });
+      card.addEventListener("dragend", async () => {
+        card.classList.remove("is-dragging"); $(".photo-card").forEach(item=>item.classList.remove("drop-target"));
+        if(!draggedCard)return;
+        const ordered=$(".photo-card").map((item,index)=>({id:item.dataset.id,sort_order:index+1})); draggedCard=null;
+        const results=await Promise.all(ordered.map(item=>client.from("photos").update({sort_order:item.sort_order}).eq("id",item.id)));
+        const failed=results.find(result=>result.error);
+        if(failed){setNotice(failed.error.message,true);await loadPhotos();}else setNotice("Ordre des photographies enregistré.");
+      });
+      card.addEventListener("dragover",event=>{event.preventDefault();if(!draggedCard||draggedCard===card)return;const b=card.getBoundingClientRect();card.parentNode.insertBefore(draggedCard,event.clientY>b.top+b.height/2?card.nextSibling:card);card.classList.add("drop-target");});
+      card.addEventListener("dragleave",()=>card.classList.remove("drop-target"));
+      card.addEventListener("drop",event=>event.preventDefault());
+    });
+    $("[data-photo-delete]").forEach(button => button.addEventListener("click", async () => {
       if(!window.confirm("Supprimer cette photographie de la galerie ?")) return;
       const {error} = await client.from("photos").delete().eq("id",button.dataset.photoDelete);
       if(error) setNotice(error.message,true); else {setNotice("Photographie supprimée."); await loadPhotos(); await loadOverview();}
     }));
+  }
+
+  const photoFileInput=$("#photoFile");
+  if(photoFileInput){
+    const preview=document.createElement("div");preview.className="upload-preview";
+    preview.innerHTML='<img alt="Aperçu de la photo sélectionnée" hidden><span>Aperçu de la photographie</span>';
+    photoFileInput.closest(".field")?.append(preview);
+    const previewImage=preview.querySelector("img");let previewUrl=null;
+    photoFileInput.addEventListener("change",()=>{if(previewUrl)URL.revokeObjectURL(previewUrl);const file=photoFileInput.files?.[0];if(!file){previewImage.hidden=true;preview.querySelector("span").textContent="Aperçu de la photographie";return;}previewUrl=URL.createObjectURL(file);previewImage.src=previewUrl;previewImage.hidden=false;preview.querySelector("span").textContent=file.name;});
   }
 
   $("#photoForm").addEventListener("submit", async event => {
