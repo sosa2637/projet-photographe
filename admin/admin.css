@@ -89,3 +89,23 @@
 .simple-row>div:first-child{min-width:0}
 .simple-row>div:first-child small{overflow-wrap:anywhere}
 @media(max-width:560px){.simple-row{align-items:flex-start;gap:12px}.row-actions{justify-content:flex-start}}
+
+/* Tableau de bord analytique */
+.stats-grid-expanded{grid-template-columns:repeat(3,minmax(0,1fr))}
+.dashboard-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(280px,.7fr);gap:18px}
+.dashboard-grid .panel{min-width:0}
+.trend-bars{height:190px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;align-items:end;padding:12px 4px 0}
+.trend-column{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;min-width:0}
+.trend-column strong{color:var(--paper);font-size:11px}
+.trend-track{width:min(100%,34px);height:125px;display:flex;align-items:flex-end;background:#252326;border-radius:2px 2px 0 0;overflow:hidden}
+.trend-track span{display:block;width:100%;min-height:2px;background:linear-gradient(180deg,var(--gold2),#8c7040);border-radius:2px 2px 0 0}
+.trend-column small{color:var(--muted);font-size:10px;text-transform:capitalize}
+.chart-caption{margin:15px 0 0;color:var(--muted);font-size:10px;line-height:1.6}
+.booking-status-summary{display:grid;gap:17px}
+.status-summary-row>div:first-child{display:flex;justify-content:space-between;gap:12px;margin-bottom:7px;color:#c9c4ba;font-size:11px}
+.status-summary-row strong{color:var(--gold2);font-variant-numeric:tabular-nums}
+.status-track{height:6px;background:#29272a;overflow:hidden;border-radius:9px}
+.status-fill{display:block;height:100%;background:var(--gold);border-radius:9px}
+.status-fill.status-confirmed{background:#78b58d}.status-fill.status-completed{background:#7c9bb9}.status-fill.status-cancelled{background:#b87575}
+@media(max-width:900px){.stats-grid-expanded{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-grid{grid-template-columns:1fr}}
+@media(max-width:520px){.stats-grid-expanded{grid-template-columns:1fr 1fr}.stat-card{padding:16px}.stat-card strong{font-size:28px}.trend-bars{gap:7px}}
