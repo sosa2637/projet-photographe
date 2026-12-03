@@ -1,74 +1,62 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Portfolio – Delor Maxime Photographe</title>
-
-    <!-- SEO -->
-    <meta name="description" content="Portfolio photo de Delor Maxime : portraits, mariages, famille, événements. Découvrez un style naturel, lumineux et authentique.">
-
-    <link rel="stylesheet" href="style.css">
-    <link rel="icon" type="image/svg+xml" href="logo.svg">
-    <link rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Portfolio de Delor Maxime : portraits, mariages, famille, événements et photographie artistique à Lévis.">
+  <title>Portfolio – Delor Maxime Photographe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="logo.svg"><link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
 </head>
-
 <body class="fade-in">
-
-    <button class="menu-toggle" id="menuToggle">☰</button>
-
-    <aside class="sidebar">
-        <nav aria-label="Navigation principale">
-            <img src="logo.svg" alt="Logo Delor Maxime Photographe">
-
-            <ul>
-                <li><a href="index.html">Accueil</a></li>
-                <li><a href="a-propos.html">À propos</a></li>
-                <li><a class="active" href="portfolio.html">Portfolio</a></li>
-                <li><a href="forfaits-mariage.html">Forfaits Mariage</a></li>
-                <li><a href="services.html">Services</a></li>
-                <li><a href="temoignages.html">Témoignages</a></li>
-                <li><a href="rendez-vous.html">Rendez-vous</a></li>
-                <li><a href="contact.html">Contact</a></li>
-                <li><a href="#" id="themeToggle">☀️</a></li>
-            </ul>
-        </nav>
-    </aside>
-
-    <div class="content">
-        <h1 class="section-title reveal">Portfolio</h1>
-        <div class="section-line reveal"></div>
-
-        <div class="gallery reveal">
-            <img src="image/P1.jpg" alt="Photographie portrait P1" loading="lazy">
-            <img src="image/P2.jpg" alt="Photographie portrait P2" loading="lazy">
-            <img src="image/P3.jpg" alt="Photographie portrait P3" loading="lazy">
-            <img src="image/P4.jpg" alt="Photographie portrait P4" loading="lazy">
-            <img src="image/P5.jpg" alt="Photographie portrait P5" loading="lazy">
-            <img src="image/P6.jpg" alt="Photographie portrait P6" loading="lazy">
-            <img src="image/A1.jpg" alt="Photographie artistique A1" loading="lazy">
-            <img src="image/A2.jpg" alt="Photographie artistique A2" loading="lazy">
-            <img src="image/DK.jpg" alt="Photographie DK" loading="lazy">
-            <img src="image/31.jpg" alt="Photographie 31" loading="lazy">
-            <img src="image/32.jpg" alt="Photographie 32" loading="lazy">
-            <img src="image/33.jpg" alt="Photographie 33" loading="lazy">
-            <img src="image/34.jpg" alt="Photographie 34" loading="lazy">
-            <img src="image/30.jpg" alt="Photographie 30" loading="lazy">
-            <img src="image/02.jpg" alt="Photographie 02" loading="lazy">
-        </div>
+  <button class="menu-toggle" id="menuToggle" type="button">☰</button>
+  <aside class="sidebar">
+  <nav aria-label="Navigation principale">
+    <a class="brand" href="index.html" aria-label="Delor Maxime — accueil"><img src="logo.svg" alt="Logo Delor Maxime Photographe"></a>
+    <ul>
+      <li><a  href="index.html">Accueil</a></li>
+      <li><a  href="a-propos.html">À propos</a></li>
+      <li><a class="active" aria-current="page" href="portfolio.html">Portfolio</a></li>
+      <li><a  href="forfaits-mariage.html">Forfaits mariage</a></li>
+      <li><a  href="services.html">Services</a></li>
+      <li><a  href="temoignages.html">Témoignages</a></li>
+      <li><a  href="rendez-vous.html">Rendez-vous</a></li>
+      <li><a  href="contact.html">Contact</a></li>
+      <li><a href="#" id="themeToggle" aria-label="Changer de thème">☀️</a></li>
+    </ul>
+    <p class="sidebar-note">Lévis · Québec</p>
+  </nav>
+</aside>
+  <main class="content">
+    <header class="page-hero reveal" style="--page-image:url('image/A1.jpg')">
+      <div class="page-hero-inner"><p class="eyebrow"><span class="kicker-line"></span> PHOTOGRAPHIE · LÉVIS, QUÉBEC</p><h1>Portfolio</h1><p>Une sélection de portraits, de mariages et d'instants de vie capturés avec authenticité.</p></div>
+    </header>
+    
+    <div class="portfolio-toolbar reveal">
+      <div class="portfolio-filters" id="portfolioFilters" role="group" aria-label="Filtrer les photographies par album"><button class="portfolio-filter is-active" type="button" data-album-filter="all" aria-pressed="true">Tout voir</button></div>
+      <p class="portfolio-count" id="portfolioCount" aria-live="polite">Chargement de la galerie…</p>
     </div>
-
-    <!-- LIGHTBOX -->
-    <div class="lightbox" id="lightbox">
-        <span class="lightbox-close" id="lightboxClose">&times;</span>
-        <span class="lightbox-prev" id="prevImg">&#10094;</span>
-        <img id="lightboxImg" alt="">
-        <span class="lightbox-next" id="nextImg">&#10095;</span>
+    <div class="gallery reveal" id="publicPhotoGallery" aria-label="Galerie de photographies" aria-live="polite">
+      <p class="public-data-message">Les photographies se chargent…</p>
     </div>
-
-    <script src="script.js"></script>
+    <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Aperçu de la photographie" aria-hidden="true">
+      <button class="lightbox-close" id="lightboxClose" type="button" aria-label="Fermer">&times;</button>
+      <button class="lightbox-prev" id="prevImg" type="button" aria-label="Photo précédente">&#10094;</button>
+      <img id="lightboxImg" alt="">
+      <button class="lightbox-next" id="nextImg" type="button" aria-label="Photo suivante">&#10095;</button>
+    </div>
+  </main>
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Aperçu de la photographie" aria-hidden="true">
+    <button class="lightbox-close" id="lightboxClose" type="button" aria-label="Fermer">&times;</button>
+    <button class="lightbox-prev" id="prevImg" type="button" aria-label="Photo précédente">&#10094;</button>
+    <img id="lightboxImg" alt="">
+    <button class="lightbox-next" id="nextImg" type="button" aria-label="Photo suivante">&#10095;</button>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="admin/config.js"></script>
+  <script src="script.js" defer></script>
+  <script src="public-data.js" defer></script>
 </body>
 </html>
-

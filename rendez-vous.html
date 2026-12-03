@@ -1,129 +1,66 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Rendez-vous – Delor Maxime</title>
-  <link rel="stylesheet" href="style.css">
-  <link rel="icon" type="image/svg+xml" href="logo.svg">
-  <link rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Demandez un rendez-vous photo avec Delor Maxime à Lévis : portrait, famille, mariage et événement.">
+  <meta name="theme-color" content="#0b0b0c">
+  <title>Rendez-vous – Delor Maxime Photographe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="logo.svg"><link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
 </head>
 <body class="fade-in">
-
-  <button class="menu-toggle" id="menuToggle">☰</button>
-
+  <button class="menu-toggle" id="menuToggle" type="button">☰</button>
   <aside class="sidebar">
-    <img src="logo.svg" alt="DM Logo">
+  <nav aria-label="Navigation principale">
+    <a class="brand" href="index.html" aria-label="Delor Maxime — accueil"><img src="logo.svg" alt="Logo Delor Maxime Photographe"></a>
     <ul>
-      <li><a href="index.html">Accueil</a></li>
-      <li><a href="a-propos.html">À propos</a></li>
-      <li><a href="portfolio.html">Portfolio</a></li>
-      <li><a href="forfaits-mariage.html">Forfaits Mariage</a></li>
-      <li><a href="services.html">Services</a></li>
-      <li><a href="temoignages.html">Témoignages</a></li>
-      <li><a class="active" href="rendez-vous.html">Rendez-vous</a></li>
-      <li><a href="contact.html">Contact</a></li>
-      <li><a href="#" id="themeToggle">☀️</a></li>
+      <li><a  href="index.html">Accueil</a></li>
+      <li><a  href="a-propos.html">À propos</a></li>
+      <li><a  href="portfolio.html">Portfolio</a></li>
+      <li><a  href="forfaits-mariage.html">Forfaits mariage</a></li>
+      <li><a  href="services.html">Services</a></li>
+      <li><a  href="temoignages.html">Témoignages</a></li>
+      <li><a class="active" aria-current="page" href="rendez-vous.html">Rendez-vous</a></li>
+      <li><a  href="contact.html">Contact</a></li>
+      <li><a href="#" id="themeToggle" aria-label="Changer de thème">☀️</a></li>
     </ul>
-  </aside>
-
-  <div class="content rdv-page">
-
-    <h1 class="section-title reveal">Prise de rendez-vous</h1>
-    <div class="section-line reveal"></div>
-
-    <!-- Bandeau premium -->
-    <section class="rdv-hero-box reveal">
-      <h2>Réserver une séance photo</h2>
-      <p>
-        Choisissez votre type de séance, une date souhaitée et envoyez votre demande.
-        Vous recevrez une confirmation par courriel à <strong>essongewane@gmail.com</strong>.
-      </p>
+    <p class="sidebar-note">Lévis · Québec</p>
+  </nav>
+</aside>
+  <main class="content rdv-page">
+    <header class="page-hero reveal" style="--page-image:url('image/A1.jpg')">
+      <div class="page-hero-inner"><p class="eyebrow"><span class="kicker-line"></span> PHOTOGRAPHIE · LÉVIS, QUÉBEC</p><h1>Prise de rendez-vous</h1><p>Parlons de votre projet et imaginons ensemble une séance qui vous ressemble.</p></div>
+    </header>
+    
+    <section class="forfaits-grid rdv-forfaits booking-intro">
+      <article class="forfait-card reveal"><p class="eyebrow">01</p><h2>Portrait</h2><p class="forfait-price">Séance de 1 à 2 heures</p><ul><li>Portrait individuel, artistique ou professionnel</li><li>Studio ou extérieur</li><li>Retouche professionnelle des meilleures images</li></ul></article>
+      <article class="forfait-card reveal"><p class="eyebrow">02</p><h2>Famille</h2><p class="forfait-price">Séance de 1 à 2 heures</p><ul><li>Enfants, parents et fratries</li><li>Ambiance naturelle et spontanée</li><li>Galerie privée en ligne</li></ul></article>
+      <article class="forfait-card reveal"><p class="eyebrow">03</p><h2>Mariage</h2><p class="forfait-price">Demi-journée ou journée</p><ul><li>Cérémonie, couple, invités et détails</li><li>Reportage naturel et élégant</li><li>Options album et fiançailles</li></ul></article>
     </section>
-
-    <!-- FORFAITS -->
-    <section class="forfaits-grid rdv-forfaits">
-
-      <article class="forfait-card reveal">
-        <h4>Portrait</h4>
-        <p class="forfait-price">Séance 1–2 heures</p>
-        <ul>
-          <li>Portrait individuel, artistique ou professionnel</li>
-          <li>Prise de vue en studio ou en extérieur</li>
-          <li>Retouche professionnelle des meilleures images</li>
-        </ul>
-      </article>
-
-      <article class="forfait-card reveal">
-        <h4>Famille</h4>
-        <p class="forfait-price">Séance 1–2 heures</p>
-        <ul>
-          <li>Séance en famille (enfants, parents, fratrie…)</li>
-          <li>Ambiance naturelle, moments spontanés</li>
-          <li>Galerie privée en ligne</li>
-        </ul>
-      </article>
-
-      <article class="forfait-card reveal">
-        <h4>Mariage</h4>
-        <p class="forfait-price">Journée ou demi-journée</p>
-        <ul>
-          <li>Cérémonie, couple, invités, détails</li>
-          <li>Reportage complet, style naturel et élégant</li>
-          <li>Options album & séance fiançailles</li>
-        </ul>
-      </article>
-
-    </section>
-
-    <!-- FORMULAIRE RENDEZ-VOUS -->
-    <section class="rdv-form-section reveal">
-
-      <h2>Demande de réservation</h2>
-
-      <form id="rdvForm">
-
-        <label>Nom complet</label>
-        <input type="text" name="nom" required placeholder="Votre nom complet">
-
-        <label>Adresse courriel</label>
-        <input type="email" name="email" required placeholder="Votre courriel">
-
-        <label>Téléphone</label>
-        <input type="tel" name="telephone" placeholder="Votre numéro de téléphone">
-
-        <label>Type de séance</label>
-        <select name="type" required>
-          <option value="">Choisissez une option</option>
-          <option value="Portrait">Portrait</option>
-          <option value="Famille">Famille</option>
-          <option value="Mariage">Mariage</option>
-        </select>
-
-        <label>Date souhaitée</label>
-        <input type="date" name="date" id="rdvDate" required>
-
-        <small id="dateMessage" class="rdv-date-message"></small>
-
-        <label>Heure souhaitée</label>
-        <input type="time" name="heure">
-
-        <label>Message</label>
-        <textarea name="message" rows="5"
-                  placeholder="Précisez vos besoins, le lieu, le nombre de personnes, etc."></textarea>
-
-        <button type="submit" class="submit-btn">Envoyer la demande</button>
-
+    <section class="rdv-form-section booking-panel reveal">
+      <div class="form-heading"><p class="eyebrow">01 — VOTRE PROJET</p><h2>Imaginons votre prochaine séance.</h2><p class="booking-lead">Indiquez vos préférences. Votre demande sera transmise au photographe, qui vous recontactera pour confirmer les disponibilités.</p></div>
+      <form id="rdvForm" class="premium-form">
+        <div class="hp-field" aria-hidden="true"><label for="rdvWebsite">Ne pas remplir ce champ</label><input id="rdvWebsite" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+        <div class="form-grid">
+          <div><label for="rdvNom">Nom complet</label><input type="text" id="rdvNom" name="nom" autocomplete="name" maxlength="120" required placeholder="Votre nom complet"></div>
+          <div><label for="rdvEmail">Adresse courriel</label><input type="email" id="rdvEmail" name="email" autocomplete="email" maxlength="254" required placeholder="vous@exemple.com"></div>
+          <div><label for="rdvTelephone">Téléphone (facultatif)</label><input type="tel" id="rdvTelephone" name="telephone" autocomplete="tel" placeholder="+1 …"></div>
+          <div><label for="rdvType">Type de séance</label><select id="rdvType" name="type" required><option value="">Choisissez une option</option><option value="Portrait">Portrait</option><option value="Famille">Famille</option><option value="Mariage">Mariage</option><option value="Événement">Événement</option><option value="Corporatif">Corporatif</option></select></div>
+          <div><label for="rdvDate">Date souhaitée</label><input type="date" name="date" id="rdvDate" required><small id="dateMessage" class="rdv-date-message"></small></div>
+          <div><label for="rdvHeure">Heure souhaitée (facultatif)</label><input type="time" id="rdvHeure" name="heure"></div>
+          <div class="form-full"><label for="rdvMessage">Détails de votre projet (facultatif)</label><textarea id="rdvMessage" name="message" rows="5" maxlength="5000" placeholder="Lieu, nombre de personnes, ambiance souhaitée…"></textarea></div>
+        </div>
+        <button type="submit" class="submit-btn">Envoyer ma demande <span aria-hidden="true">↗</span></button>
+        <p class="form-note">L'envoi de cette demande ne confirme pas automatiquement une réservation. La date sera validée par le photographe.</p>
       </form>
-
-      <p id="rdvConfirm" class="rdv-confirm-message"></p>
-
+      <p id="rdvConfirm" class="rdv-confirm-message" aria-live="polite"></p>
     </section>
-
-  </div>
-
-  <script src="script.js"></script>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+  <script src="admin/config.js"></script>
+  <script src="script.js" defer></script>
 </body>
 </html>
-
