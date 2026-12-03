@@ -342,17 +342,58 @@
     }
   });
 
-  async function loadBookings() {
-    const {data,error} = await client.from("booking_requests").select("*").order("created_at",{ascending:false});
-    if(error) {setNotice(error.message,true);return;}
-    $("#bookingCount").textContent = data.length;
-    $("#bookingRows").innerHTML = data.length ? data.map(item => '<tr><td><span class="client-name">'+escapeHtml(item.full_name)+'</span><span class="client-email">'+escapeHtml(item.email)+'</span></td><td>'+escapeHtml(item.session_type)+'</td><td>'+formatDate(item.preferred_date)+(item.preferred_time?' · '+escapeHtml(item.preferred_time):'')+'</td><td><select data-booking-status="'+item.id+'">'+Object.entries(statusLabel).map(([key,label])=>'<option value="'+key+'" '+(item.status===key?'selected':'')+'>'+label+'</option>').join("")+'</select></td><td><a class="text-btn" href="mailto:'+encodeURIComponent(item.email)+'?subject='+encodeURIComponent("Votre demande de séance photo")+'">Écrire ↗</a></td></tr>').join("") :
-      '<tr><td colspan="5" class="empty-state">Aucune réservation reçue.</td></tr>';
-    $$("[data-booking-status]").forEach(select => select.addEventListener("change", async () => {
-      const {error} = await client.from("booking_requests").update({status:select.value}).eq("id",select.dataset.bookingStatus);
-      if(error) setNotice(error.message,true); else {setNotice("Statut de la demande mis à jour.");await loadBookings();await loadOverview();}
-    }));
+  let bookingRecords=[];
+  let bookingMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+  const bookingDateKey=value=>value?String(value).slice(0,10):"";
+  function renderBookingCalendar(){
+    const grid=$("#bookingCalendar");if(!grid)return;
+    const year=bookingMonth.getFullYear(),month=bookingMonth.getMonth();
+    $("#bookingMonthLabel").textContent=bookingMonth.toLocaleDateString("fr-CA",{month:"long",year:"numeric"});
+    const first=new Date(year,month,1),offset=(first.getDay()+6)%7,days=new Date(year,month+1,0).getDate();
+    const names=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"];
+    let markup=names.map(name=>'<div class="booking-weekday">'+name+'</div>').join("");
+    for(let i=0;i<offset;i++)markup+='<div class="booking-day is-empty" aria-hidden="true"></div>';
+    for(let day=1;day<=days;day++){
+      const date=new Date(year,month,day),key=year+"-"+String(month+1).padStart(2,"0")+"-"+String(day).padStart(2,"0");
+      const items=bookingRecords.filter(item=>bookingDateKey(item.preferred_date)===key);
+      markup+='<div class="booking-day'+(key===new Date().toLocaleDateString("en-CA")?' is-today':'')+'"><span class="booking-day-number">'+day+'</span><div class="booking-day-events">'+items.map(item=>'<button type="button" class="booking-event status-'+escapeHtml(item.status||"pending")+'" data-booking-detail="'+item.id+'" title="'+escapeHtml(item.full_name)+' · '+escapeHtml(item.session_type)+'">'+escapeHtml(item.preferred_time||"")+' '+escapeHtml(item.full_name)+'</button>').join("")+'</div></div>';
+    }
+    grid.innerHTML=markup;
   }
+  function renderBookingRows(){
+    const query=($("#bookingSearch")?.value||"").trim().toLocaleLowerCase("fr");
+    const status=$("#bookingStatusFilter")?.value||"";
+    const filtered=bookingRecords.filter(item=>{
+      const haystack=[item.full_name,item.email,item.session_type].join(" ").toLocaleLowerCase("fr");
+      return haystack.includes(query)&&(!status||item.status===status);
+    });
+    $("#bookingRows").innerHTML=filtered.length?filtered.map(item=>'<tr><td><span class="client-name">'+escapeHtml(item.full_name)+'</span><span class="client-email">'+escapeHtml(item.email)+'</span></td><td>'+escapeHtml(item.session_type)+'</td><td>'+formatDate(item.preferred_date)+(item.preferred_time?' · '+escapeHtml(item.preferred_time):'')+'</td><td><select data-booking-status="'+item.id+'">'+Object.entries(statusLabel).map(([key,label])=>'<option value="'+key+'" '+(item.status===key?'selected':'')+'>'+label+'</option>').join("")+'</select></td><td><button type="button" class="text-btn" data-booking-detail="'+item.id+'">Voir la fiche ↗</button></td></tr>').join(""):'<tr><td colspan="5" class="empty-state">Aucune demande ne correspond à ces critères.</td></tr>';
+    $$("[data-booking-status]").forEach(select=>select.addEventListener("change",async()=>{
+      const {error}=await client.from("booking_requests").update({status:select.value}).eq("id",select.dataset.bookingStatus);
+      if(error){setNotice(error.message,true);return;}
+      setNotice("Statut de la demande mis à jour.");await loadBookings();await loadOverview();
+    }));
+    $$("[data-booking-detail]").forEach(button=>button.addEventListener("click",()=>openBookingDetail(button.dataset.bookingDetail)));
+  }
+  function openBookingDetail(id){
+    const item=bookingRecords.find(record=>record.id===id);if(!item)return;
+    $("#bookingDetailTitle").textContent=item.full_name||"Demande de réservation";
+    $("#bookingDetailContent").innerHTML='<dl class="booking-detail-list"><div><dt>Adresse courriel</dt><dd>'+escapeHtml(item.email||"—")+'</dd></div><div><dt>Type de séance</dt><dd>'+escapeHtml(item.session_type||"—")+'</dd></div><div><dt>Date souhaitée</dt><dd>'+formatDate(item.preferred_date)+'</dd></div><div><dt>Heure souhaitée</dt><dd>'+escapeHtml(item.preferred_time||"Non précisée")+'</dd></div><div><dt>Statut</dt><dd>'+escapeHtml(statusLabel[item.status]||item.status||"—")+'</dd></div><div><dt>Demande reçue</dt><dd>'+formatDate(item.created_at)+'</dd></div></dl><div class="booking-detail-actions"><a class="primary-btn" href="mailto:'+encodeURIComponent(item.email||"")+'?subject='+encodeURIComponent("Votre demande de séance photo")+'">Contacter le client</a><button type="button" class="small-btn" data-booking-close>Fermer</button></div>';
+    const modal=$("#bookingDetailModal");modal.hidden=false;
+    $$("[data-booking-close]",modal).forEach(button=>button.addEventListener("click",()=>modal.hidden=true,{once:true}));
+  }
+  async function loadBookings(){
+    const {data,error}=await client.from("booking_requests").select("*").order("created_at",{ascending:false});
+    if(error){setNotice(error.message,true);return;}
+    bookingRecords=data||[];$("#bookingCount").textContent=bookingRecords.length;
+    renderBookingCalendar();renderBookingRows();
+  }
+  ["bookingSearch","bookingStatusFilter"].forEach(id=>$("#"+id)?.addEventListener(id==="bookingSearch"?"input":"change",renderBookingRows));
+  $("#bookingPrevMonth")?.addEventListener("click",()=>{bookingMonth=new Date(bookingMonth.getFullYear(),bookingMonth.getMonth()-1,1);renderBookingCalendar();});
+  $("#bookingNextMonth")?.addEventListener("click",()=>{bookingMonth=new Date(bookingMonth.getFullYear(),bookingMonth.getMonth()+1,1);renderBookingCalendar();});
+  $("#bookingToday")?.addEventListener("click",()=>{bookingMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);renderBookingCalendar();});
+  $("#bookingDetailModal")?.addEventListener("click",event=>{if(event.target.closest("[data-booking-close]"))$("#bookingDetailModal").hidden=true;});
+  document.addEventListener("keydown",event=>{if(event.key==="Escape"&&$("#bookingDetailModal")&&!$("#bookingDetailModal").hidden)$("#bookingDetailModal").hidden=true;});
 
   async function loadServices() {
     const {data,error} = await client.from("services").select("*").order("sort_order");
