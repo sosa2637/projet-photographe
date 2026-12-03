@@ -101,7 +101,13 @@
           </form>
           <p class="helper">Les images sont téléversées directement vers Cloudinary après autorisation du serveur. Aucun secret Cloudinary n’est exposé dans le navigateur.</p>
         </div>
-        <div class="panel"><div class="panel-heading"><div><p class="eyebrow">VOTRE COLLECTION</p><h2>Photographies</h2></div><span class="count" id="photoCount">0</span></div><div id="photoGrid" class="photo-grid"><p class="empty-state">Chargement…</p></div></div>
+        <div class="panel"><div class="panel-heading"><div><p class="eyebrow">VOTRE COLLECTION</p><h2>Photographies</h2></div><span class="count" id="photoCount">0</span></div><div class="photo-filter-bar">
+            <div class="field photo-search-field"><label for="photoSearch">Rechercher</label><input id="photoSearch" type="search" placeholder="Titre ou mot-clé…"></div>
+            <div class="field"><label for="photoCategoryFilter">Catégorie</label><select id="photoCategoryFilter"><option value="">Toutes les catégories</option><option value="portrait">Portrait</option><option value="art">Artistique</option><option value="other">Autres séries</option></select></div>
+            <div class="field"><label for="photoStatusFilter">Publication</label><select id="photoStatusFilter"><option value="">Tous les statuts</option><option value="true">Publiées</option><option value="false">Brouillons</option></select></div>
+            <span class="photo-visible-count" id="photoVisibleCount" aria-live="polite"></span>
+          </div>
+          <div id="photoGrid" class="photo-grid"><p class="empty-state">Chargement…</p></div></div>
       </section>
 
       <section class="view" id="view-bookings">
