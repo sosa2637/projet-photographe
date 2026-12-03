@@ -41,6 +41,7 @@
         <button class="nav-item active" data-view="overview"><span>⌂</span>Vue d'ensemble</button>
         <button class="nav-item" data-view="albums"><span>▤</span>Albums</button>
         <button class="nav-item" data-view="photos"><span>▧</span>Photographies</button>
+        <button class="nav-item" data-view="photo-ai"><span>✧</span>Assistant IA photo</button>
         <button class="nav-item" data-view="bookings"><span>▦</span>Réservations</button>
         <button class="nav-item" data-view="services"><span>◇</span>Services</button>
         <button class="nav-item" data-view="testimonials"><span>❝</span>Témoignages</button>
@@ -126,6 +127,11 @@
           <div id="photoGrid" class="photo-grid"><p class="empty-state">Chargement…</p></div></div>
       </section>
 
+      <section class="view" id="view-photo-ai">
+        <div class="panel photo-ai-intro"><p class="eyebrow">OUTIL CRÉATIF</p><h2>Assistant IA de photographie</h2><p>Choisissez une photo pour obtenir un titre, un texte alternatif accessible, une description éditoriale et des mots-clés. Rien n’est enregistré ni publié sans validation.</p><p class="field-hint" id="photoAiAvailability">La clé AI Gateway doit être configurée côté serveur.</p></div>
+        <div class="panel"><div class="panel-heading"><div><p class="eyebrow">BIBLIOTHÈQUE</p><h2>Choisir une photographie</h2></div><span class="count" id="photoAiCount">0</span></div><div class="field photo-ai-search"><label for="photoAiSearch">Rechercher une photo</label><input id="photoAiSearch" type="search" placeholder="Titre ou catégorie…"></div><div class="photo-ai-library" id="photoAiLibrary"><p class="empty-state">Chargement…</p></div></div>
+        <div class="editor-modal" id="photoAiModal" hidden><div class="editor-modal-backdrop" data-photo-ai-close></div><section class="editor-modal-card photo-ai-modal-card" role="dialog" aria-modal="true" aria-labelledby="photoAiModalTitle"><button type="button" class="editor-modal-close" data-photo-ai-close aria-label="Fermer">×</button><p class="eyebrow">ANALYSE VISUELLE</p><h2 id="photoAiModalTitle">Suggestions de l’assistant</h2><div id="photoAiResult"></div></section></div>
+      </section>
       <section class="view" id="view-bookings">
         <div class="booking-toolbar panel">
           <div class="panel-heading"><div><p class="eyebrow">PLANNING PHOTOGRAPHIQUE</p><h2>Calendrier des réservations</h2></div><span class="count" id="bookingCount">0</span></div>
