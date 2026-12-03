@@ -112,6 +112,24 @@
   }
 
   let photoAlbums = [];
+  function openEditorModal({title,fields,initial,onSave}) {
+    let modal=$("#contentEditorModal");
+    if(!modal){
+      modal=document.createElement("div");modal.id="contentEditorModal";modal.className="editor-modal";
+      modal.innerHTML='<div class="editor-modal-backdrop" data-modal-close></div><section class="editor-modal-card" role="dialog" aria-modal="true" aria-labelledby="editorModalTitle"><button type="button" class="editor-modal-close" data-modal-close aria-label="Fermer">×</button><p class="eyebrow">GESTION DU CONTENU</p><h2 id="editorModalTitle"></h2><form id="contentEditorForm" class="editor-modal-form"></form></section>';
+      document.body.append(modal);modal.addEventListener("click",event=>{if(event.target.closest("[data-modal-close]"))modal.hidden=true;});
+      document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!modal.hidden)modal.hidden=true;});
+    }
+    $("#editorModalTitle",modal).textContent=title;const form=$("#contentEditorForm",modal);
+    form.innerHTML=fields.map(field=>{
+      const value=initial[field.name]??"";const wide=field.wide?" field-wide":"";
+      if(field.type==="select")return '<div class="field'+wide+'"><label for="modal_'+field.name+'">'+escapeHtml(field.label)+'</label><select id="modal_'+field.name+'" name="'+field.name+'">'+field.options.map(option=>'<option value="'+escapeHtml(option.value)+'" '+(String(value)===String(option.value)?"selected":"")+'>'+escapeHtml(option.label)+'</option>').join("")+'</select></div>';
+      if(field.type==="checkbox")return '<label class="check-field field-wide"><input type="checkbox" name="'+field.name+'" '+(value?"checked":"")+'> '+escapeHtml(field.label)+'</label>';
+      const control=field.type==="textarea"?'<textarea id="modal_'+field.name+'" name="'+field.name+'" rows="4" maxlength="'+(field.maxlength||1000)+'">'+escapeHtml(value)+'</textarea>':'<input id="modal_'+field.name+'" name="'+field.name+'" type="'+(field.type||"text")+'" value="'+escapeHtml(value)+'" '+(field.required?"required":"")+' maxlength="'+(field.maxlength||500)+'">';
+      return '<div class="field'+wide+'"><label for="modal_'+field.name+'">'+escapeHtml(field.label)+'</label>'+control+'</div>';
+    }).join("")+'<div class="editor-modal-actions field-wide"><button type="button" class="small-btn" data-modal-close>Annuler</button><button type="submit" class="primary-btn">Enregistrer les modifications</button></div>';
+    modal.hidden=false;form.onsubmit=async event=>{event.preventDefault();const submit=form.querySelector('[type="submit"]');submit.disabled=true;submit.textContent="Enregistrement…";try{const values=Object.fromEntries(new FormData(form).entries());fields.filter(field=>field.type==="checkbox").forEach(field=>values[field.name]=form.elements[field.name].checked);if(await onSave(values))modal.hidden=true;}catch(error){setNotice(error.message||"Une erreur est survenue.",true);}finally{submit.disabled=false;submit.textContent="Enregistrer les modifications";}};form.querySelector("input,select,textarea")?.focus();
+  }
 
   async function loadAlbums() {
     const {data,error} = await client.from("photo_albums").select("*").order("sort_order").order("created_at",{ascending:false});
@@ -129,23 +147,21 @@
       const {error}=await client.from("photo_albums").update({is_published:button.dataset.published!=="true"}).eq("id",button.dataset.albumToggle);
       if(error)setNotice(error.message,true);else{setNotice("Visibilité de l’album mise à jour.");await loadAlbums();}
     }));
-    $("[data-album-edit]").forEach(button=>button.addEventListener("click",async()=>{
-      const album=photoAlbums.find(item=>item.id===button.dataset.albumEdit);
-      if(!album)return;
-      const title=window.prompt("Nom de l’album :",album.title);
-      if(title===null)return;
-      const slug=window.prompt("Identifiant URL :",album.slug);
-      if(slug===null)return;
-      const description=window.prompt("Description :",album.description||"");
-      if(description===null)return;
-      const cover=window.prompt("URL de couverture (laisser vide pour aucune) :",album.cover_image_url||"");
-      if(cover===null)return;
-      const normalizedSlug=slug.trim().toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
-      if(!title.trim()||!normalizedSlug){setNotice("Le nom et l’identifiant de l’album sont obligatoires.",true);return;}
-      const {error}=await client.from("photo_albums").update({title:title.trim(),slug:normalizedSlug,description:description.trim()||null,cover_image_url:cover.trim()||null}).eq("id",album.id);
-      if(error)setNotice(error.message,true);else{setNotice("Album modifié.");await loadAlbums();}
+    $$("[data-album-edit]").forEach(button=>button.addEventListener("click",()=>{
+      const album=photoAlbums.find(item=>item.id===button.dataset.albumEdit);if(!album)return;
+      openEditorModal({title:"Modifier l’album",initial:album,fields:[
+        {name:"title",label:"Nom de l’album",required:true,maxlength:120},
+        {name:"slug",label:"Identifiant URL",required:true,maxlength:140},
+        {name:"description",label:"Description",type:"textarea",wide:true,maxlength:500},
+        {name:"cover_image_url",label:"URL de couverture",type:"url",wide:true}
+      ],onSave:async values=>{
+        const slug=values.slug.trim().toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+        if(!values.title.trim()||!slug){setNotice("Le nom et l’identifiant de l’album sont obligatoires.",true);return false;}
+        const {error}=await client.from("photo_albums").update({title:values.title.trim(),slug,description:values.description.trim()||null,cover_image_url:values.cover_image_url.trim()||null}).eq("id",album.id);
+        if(error){setNotice(error.message,true);return false;}setNotice("Album modifié.");await loadAlbums();return true;
+      }});
     }));
-    $("[data-album-delete]").forEach(button=>button.addEventListener("click",async()=>{
+    $$("[data-album-delete]").forEach(button=>button.addEventListener("click",async()=>{
       const {count,error:countError}=await client.from("photos").select("id",{count:"exact",head:true}).eq("album_id",button.dataset.albumDelete);
       if(countError){setNotice(countError.message,true);return;}
       if(count>0){setNotice("Cet album contient "+count+" photographie(s). Retirez-les de l’album avant de le supprimer.",true);return;}
@@ -170,28 +186,21 @@
     $("#photoCount").textContent = data.length;
     $("#photoGrid").innerHTML = data.length ? data.map(photo => '<article class="photo-card" data-id="'+photo.id+'" draggable="true"><img src="'+escapeHtml(photo.image_url)+'" alt="'+escapeHtml(photo.alt_text || photo.title || "")+'" loading="lazy"><div class="photo-card-body"><h3>'+escapeHtml(photo.title || "Sans titre")+'</h3><span class="photo-meta">'+escapeHtml(photo.category)+' · <span class="'+(photo.is_published?"published":"draft")+'">'+(photo.is_published?"Publié":"Brouillon")+'</span></span><div class="photo-actions"><button class="small-btn" data-photo-edit='"+photo.id+"'>Modifier</button><button class="small-btn" data-photo-toggle="'+photo.id+'" data-published="'+photo.is_published+'">'+(photo.is_published?"Dépublier":"Publier")+'</button><button class="small-btn danger" data-photo-delete="'+photo.id+'">Supprimer</button></div></div></article>').join("") :
       '<p class="empty-state">Aucune photographie enregistrée. Ajoutez votre première image ci-dessus.</p>';
-    $("[data-photo-edit]").forEach(button=>button.addEventListener("click",async()=>{
-      const photo=data.find(item=>item.id===button.dataset.photoEdit);
-      if(!photo)return;
-      const title=window.prompt("Titre de la photographie :",photo.title||"");
-      if(title===null)return;
-      const alt=window.prompt("Texte alternatif :",photo.alt_text||"");
-      if(alt===null)return;
-      const category=window.prompt("Catégorie (portrait, art ou other) :",photo.category||"other");
-      if(category===null)return;
-      if(!["portrait","art","other"].includes(category.trim())){setNotice("Catégorie invalide : portrait, art ou other.",true);return;}
-      const album=window.prompt("ID de l’album (laisser vide pour aucun) :",photo.album_id||"");
-      if(album===null)return;
-      const order=window.prompt("Ordre d’affichage (nombre entier) :",String(photo.sort_order??0));
-      if(order===null)return;
-      const sortOrder=Number(order);
-      if(!Number.isInteger(sortOrder)){setNotice("L’ordre doit être un nombre entier.",true);return;}
-      const albumId=album.trim()||null;
-      if(albumId&&!photoAlbums.some(item=>item.id===albumId)){setNotice("Cet identifiant d’album est introuvable. Copiez l’ID exact depuis la liste des albums.",true);return;}
-      const {error}=await client.from("photos").update({title:title.trim(),alt_text:alt.trim()||title.trim(),category:category.trim(),album_id:albumId,sort_order:sortOrder}).eq("id",photo.id);
-      if(error)setNotice(error.message,true);else{setNotice("Photographie modifiée.");await loadPhotos();}
+    $$("[data-photo-edit]").forEach(button=>button.addEventListener("click",()=>{
+      const photo=data.find(item=>item.id===button.dataset.photoEdit);if(!photo)return;
+      openEditorModal({title:"Modifier la photographie",initial:{...photo,album_id:photo.album_id||""},fields:[
+        {name:"title",label:"Titre",required:true,maxlength:120},
+        {name:"alt_text",label:"Texte alternatif",maxlength:180},
+        {name:"category",label:"Catégorie",type:"select",options:[{value:"portrait",label:"Portrait"},{value:"art",label:"Artistique"},{value:"other",label:"Autres séries"}]},
+        {name:"album_id",label:"Album associé",type:"select",wide:true,options:[{value:"",label:"Sans album"},...photoAlbums.map(album=>({value:album.id,label:album.title}))]},
+        {name:"sort_order",label:"Ordre d’affichage",type:"number"}
+      ],onSave:async values=>{
+        const order=Number(values.sort_order);if(!Number.isInteger(order)){setNotice("L’ordre doit être un nombre entier.",true);return false;}
+        const {error}=await client.from("photos").update({title:values.title.trim(),alt_text:values.alt_text.trim()||values.title.trim(),category:values.category,album_id:values.album_id||null,sort_order:order}).eq("id",photo.id);
+        if(error){setNotice(error.message,true);return false;}setNotice("Photographie modifiée.");await loadPhotos();return true;
+      }});
     }));
-    $("[data-photo-toggle]").forEach(button => button.addEventListener("click", async () => {
+    $$("[data-photo-toggle]").forEach(button => button.addEventListener("click", async () => {
       const {error} = await client.from("photos").update({is_published:button.dataset.published!=="true"}).eq("id",button.dataset.photoToggle);
       if(error) setNotice(error.message,true); else {setNotice("Visibilité mise à jour."); await loadPhotos(); await loadOverview();}
     }));
@@ -199,9 +208,9 @@
     $(".photo-card[draggable='true']").forEach(card => {
       card.addEventListener("dragstart", event => { draggedCard=card; card.classList.add("is-dragging"); event.dataTransfer.effectAllowed="move"; event.dataTransfer.setData("text/plain",card.dataset.id); });
       card.addEventListener("dragend", async () => {
-        card.classList.remove("is-dragging"); $(".photo-card").forEach(item=>item.classList.remove("drop-target"));
+        card.classList.remove("is-dragging"); $$(".photo-card").forEach(item=>item.classList.remove("drop-target"));
         if(!draggedCard)return;
-        const ordered=$(".photo-card").map((item,index)=>({id:item.dataset.id,sort_order:index+1})); draggedCard=null;
+        const ordered=$$(".photo-card").map((item,index)=>({id:item.dataset.id,sort_order:index+1})); draggedCard=null;
         const results=await Promise.all(ordered.map(item=>client.from("photos").update({sort_order:item.sort_order}).eq("id",item.id)));
         const failed=results.find(result=>result.error);
         if(failed){setNotice(failed.error.message,true);await loadPhotos();}else setNotice("Ordre des photographies enregistré.");
@@ -210,7 +219,7 @@
       card.addEventListener("dragleave",()=>card.classList.remove("drop-target"));
       card.addEventListener("drop",event=>event.preventDefault());
     });
-    $("[data-photo-delete]").forEach(button => button.addEventListener("click", async () => {
+    $$("[data-photo-delete]").forEach(button => button.addEventListener("click", async () => {
       if(!window.confirm("Supprimer cette photographie de la galerie ?")) return;
       const {error} = await client.from("photos").delete().eq("id",button.dataset.photoDelete);
       if(error) setNotice(error.message,true); else {setNotice("Photographie supprimée."); await loadPhotos(); await loadOverview();}
