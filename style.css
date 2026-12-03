@@ -2528,3 +2528,16 @@ html.light-mode .contact-direct .contact-details-p { color: #403b33; }
   .booking-panel .form-grid { grid-template-columns: 1fr; gap: 17px; }
   .booking-panel .form-grid .form-full { grid-column: auto; }
 }
+
+
+/* Données publiques synchronisées avec Supabase */
+.public-data-message { grid-column: 1 / -1; width: 100%; padding: 34px 24px; color: #b8b1a5; text-align: center; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.025); }
+.public-data-message.is-error { color: #e2a39b; }
+.gallery img.image-unavailable, .service-card-image img.image-unavailable { display: none; }
+.gallery img[hidden] { display: none !important; }
+.gallery img { cursor: zoom-in; }
+@media (max-width: 700px) {
+  .public-data-message { padding: 26px 16px; }
+  .portfolio-toolbar { align-items: flex-start; flex-direction: column; gap: 14px; }
+  .portfolio-filters { display: flex; flex-wrap: wrap; gap: 8px; }
+}
