@@ -53,3 +53,33 @@
 .photo-grid.is-filtered .photo-card{cursor:default}
 @media(max-width:760px){.photo-filter-bar{grid-template-columns:1fr 1fr}.photo-search-field{grid-column:1/-1}.photo-visible-count{grid-column:1/-1;padding:0}}
 @media(max-width:420px){.photo-filter-bar{grid-template-columns:1fr}.photo-search-field,.photo-visible-count{grid-column:auto}}
+
+
+/* Calendrier et suivi des réservations */
+.booking-calendar-controls{display:flex;align-items:center;justify-content:center;gap:16px;margin:12px 0 22px}
+.booking-calendar-controls strong{min-width:170px;text-align:center;text-transform:capitalize;color:var(--paper);font:500 20px "Playfair Display",serif}
+.booking-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.booking-weekday{padding:10px 5px;text-align:center;color:var(--gold);font-size:10px;text-transform:uppercase;letter-spacing:.12em;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.booking-day{min-height:108px;padding:8px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:#101012;min-width:0}
+.booking-day.is-empty{background:#0c0c0e}
+.booking-day.is-today{box-shadow:inset 0 0 0 1px var(--gold)}
+.booking-day-number{display:block;margin-bottom:7px;color:var(--paper);font-size:12px}
+.booking-day-events{display:grid;gap:4px}
+.booking-event{display:block;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;padding:5px 6px;border:0;border-left:2px solid var(--gold);background:#282319;color:#f2e7d1;font-size:10px;cursor:pointer}
+.booking-event.status-confirmed{border-left-color:#76b78b;background:#17251c}
+.booking-event.status-completed{border-left-color:#7c9bb9;background:#18222c}
+.booking-event.status-cancelled{border-left-color:#b36e6e;background:#2b1919}
+.booking-filters{display:grid;grid-template-columns:minmax(220px,2fr) minmax(180px,1fr);gap:16px;margin-bottom:20px}
+.booking-filters .field{margin:0}
+.booking-detail-modal{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:20px}
+.booking-detail-modal[hidden]{display:none}
+.booking-detail-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(6px)}
+.booking-detail-card{position:relative;width:min(100%,560px);max-height:90vh;overflow:auto;padding:32px;background:#151517;border:1px solid rgba(200,169,106,.35);box-shadow:0 25px 90px #000}
+.booking-detail-card h2{margin:0 45px 22px 0;color:var(--paper);font:500 28px "Playfair Display",serif}
+.booking-detail-list{display:grid;gap:0;margin:0}
+.booking-detail-list>div{display:grid;grid-template-columns:145px 1fr;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.booking-detail-list dt{color:var(--muted);font-size:11px}
+.booking-detail-list dd{margin:0;color:var(--paper);font-size:13px;overflow-wrap:anywhere}
+.booking-detail-actions{display:flex;gap:12px;align-items:center;margin-top:24px}
+@media(max-width:760px){.booking-day{min-height:82px;padding:5px}.booking-event{font-size:9px;padding:4px}.booking-filters{grid-template-columns:1fr}}
+@media(max-width:480px){.booking-calendar-controls{gap:8px}.booking-calendar-controls strong{min-width:125px;font-size:16px}.booking-day{min-height:66px}.booking-day-number{font-size:10px}.booking-detail-card{padding:24px 18px}.booking-detail-list>div{grid-template-columns:110px 1fr}}
