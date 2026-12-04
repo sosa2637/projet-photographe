@@ -54,7 +54,11 @@
     try {
       const { error } = await client.auth.signInWithOtp({
         email,
-        options: { emailRedirectTo: window.location.origin + "/admin/" }
+        options: {
+          // Use the stable Vercel branch alias so magic links survive new Preview deployments.
+          emailRedirectTo: new URL("/admin/", CONFIG.adminRedirectUrl || window.location.origin).toString(),
+          shouldCreateUser: false
+        }
       });
       if (error) throw error;
       $("#authMessage").textContent = "Lien sécurisé envoyé. Consultez votre boîte courriel et ouvrez le lien sur cet appareil.";
